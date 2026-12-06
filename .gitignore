@@ -1,0 +1,23 @@
+# Secrets and local configuration — never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+agent_config.yaml
+agent_config.yml
+proxychains.conf
+credentials*
+*secret*
+
+# Local logs and recordings
+*.log
+*.mp4
+*.png
+
+# Dependencies and build output
+node_modules/
+__pycache__/
+.venv/
+dist/
+build/

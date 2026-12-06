@@ -1,0 +1,53 @@
+# Dark Factory
+
+A multi-agent dark factory on BAND: a team of coding-agent seats that
+plans the work, builds it, checks its own results, and hands over a
+finished product — with no human steering during a submitted run.
+
+## Seats
+
+Four seats, each with its own generic mandate file in `mandates/`:
+
+1. **Plan** (`mandates/01-plan.md`) — turns a job into ordered, testable
+   stages; briefs Build and Check together; owns scope and re-planning.
+2. **Build** (`mandates/02-build.md`) — implements one stage at a time;
+   keeps the repository buildable; never accepts its own work.
+3. **Check** (`mandates/03-check.md`) — independent verification from the
+   brief, clean-build first; pass / fail / inconclusive verdicts with
+   reproductions; never fixes what it checks.
+4. **Ship / Review** (`mandates/04-ship-review.md`) — final whole-product
+   review, delivery checklist, documentation and handover summary.
+
+The mandates are deliberately generic: another team building something
+completely different could use them as-is. See `FACTORY.md` for the
+handoff protocol, stage discipline, and clean-container discipline.
+
+## How to run
+
+1. Create a free account at [app.band.ai](https://app.band.ai) and
+   install BAND Desktop (macOS, Windows, or Linux) from the
+   [install guide](https://docs.band.ai/band-desktop/install).
+2. Connect a coding-agent runtime you already have access to (for
+   example OpenCode) in BAND Desktop under Settings > Integrations.
+   BAND does not provide model access; each seat uses your own runtime
+   and model configuration, supplied via environment variables — never
+   commit keys or credentials to this repository.
+3. Create one seat per mandate file: Agents > New agent, paste the
+   mandate text verbatim as the seat's Instructions, choose the runtime,
+   and set the working directory to your clone of this repository.
+4. Verify readiness: `band daemon status` and `band doctor` should
+   report OK, and every seat should show Connected.
+5. Create a room, add the seats, and hand the job to Plan with an
+   explicit addressed message. Work then moves only by named handoffs:
+   Plan briefs Build and Check, Build hands a named repository version
+   to Check, and Check returns a verdict with evidence.
+
+## Repository layout
+
+- `FACTORY.md` — factory description, handoff protocol, disciplines.
+- `mandates/` — the four generic seat mandates.
+- Room exports and the finished product are added here during a run.
+
+## Licence
+
+MIT — see `LICENSE`.
