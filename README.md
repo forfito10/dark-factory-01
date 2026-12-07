@@ -63,12 +63,11 @@ Declared reuse, per hackathon rules:
 
 ## Container check
 
-`.github/workflows/container-check.yml` is the clean-container gate:
-when a `Dockerfile` exists at the repository root it builds the image
-and starts it with `--network none`, then checks the container is
-running (or exited cleanly) and prints its logs. With no `Dockerfile`
-yet it passes with a notice, so the gate is in place before the
-product lands.
+The clean-container gate for the finished product: when a
+`Dockerfile` exists at the repository root, CI builds the image and
+starts it with `--network none`, then checks the container is running
+(or exited cleanly) and prints its logs. The workflow file itself is
+pending a repository-permission fix and is not in the tree yet.
 
 ## Licence
 
