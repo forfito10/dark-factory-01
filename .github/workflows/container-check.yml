@@ -1,0 +1,31 @@
+name: container-check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  clean-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run from clean container with no network
+        run: |
+          set -euo pipefail
+          if [ ! -f Dockerfile ]; then
+            echo "No Dockerfile at repository root yet - notice pass."
+            echo "When the finished product lands, this job builds it and runs it with --network none."
+            exit 0
+          fi
+          docker build -t dark-factory-check .
+          cid=$(docker run -d --network none dark-factory-check)
+          sleep 5
+          state=$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' "$cid")
+          echo "container state: $state"
+          docker logs "$cid" || true
+          case "$state" in
+            running*) echo "container running with no network: PASS" ;;
+            "exited 0") echo "container exited cleanly with no network: PASS" ;;
+            *) echo "container failed to start cleanly: FAIL"; exit 1 ;;
+          esac
