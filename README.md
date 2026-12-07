@@ -48,6 +48,28 @@ handoff protocol, stage discipline, and clean-container discipline.
 - `mandates/` — the four generic seat mandates.
 - Room exports and the finished product are added here during a run.
 
+## Reused tools and models
+
+Declared reuse, per hackathon rules:
+
+- **BAND / BAND Desktop** — room, seats, handoffs and recording.
+- **OpenCode** — coding-agent runtime for every seat.
+- **Coarena free tier** — model access used by the seats
+  (`gpt-6-luna` and `deepseek-v4-1-flash-1017`); no paid model or API
+  plan is used. Model credentials are supplied outside this repository
+  and are never committed.
+- **Mandates and factory protocol** — original work in this repository,
+  MIT-licensed (see `LICENSE`).
+
+## Container check
+
+`.github/workflows/container-check.yml` is the clean-container gate:
+when a `Dockerfile` exists at the repository root it builds the image
+and starts it with `--network none`, then checks the container is
+running (or exited cleanly) and prints its logs. With no `Dockerfile`
+yet it passes with a notice, so the gate is in place before the
+product lands.
+
 ## Licence
 
 MIT — see `LICENSE`.
