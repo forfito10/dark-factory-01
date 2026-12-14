@@ -13,10 +13,10 @@ seats currently run the same model (see the model switch record).
 
 | Seat | Mandate | Harness | Model | Provider |
 | --- | --- | --- | --- | --- |
-| Plan | `mandates/plan.md` | OpenCode | gemini-3.5-flash-lite | Google AI Studio (Gemini free tier) |
-| Build | `mandates/build.md` | OpenCode | gemini-3.5-flash-lite | Google AI Studio (Gemini free tier) |
-| Check | `mandates/check.md` | OpenCode | gemini-3.5-flash-lite | Google AI Studio (Gemini free tier) |
-| Ship-Review | `mandates/ship-review.md` | OpenCode | gemini-3.5-flash-lite | Google AI Studio (Gemini free tier) |
+| Plan | `mandates/plan.md` | OpenCode | gemini-3.5-flash | Google AI Studio (Gemini free tier) |
+| Build | `mandates/build.md` | OpenCode | gemini-3.5-flash | Google AI Studio (Gemini free tier) |
+| Check | `mandates/check.md` | OpenCode | gemini-3.5-flash | Google AI Studio (Gemini free tier) |
+| Ship-Review | `mandates/ship-review.md` | OpenCode | gemini-3.5-flash | Google AI Studio (Gemini free tier) |
 
 1. **Plan** — turns a job into ordered, testable stages; briefs Build and
    Check together; owns scope, stage order, and re-planning; reports the
@@ -63,15 +63,15 @@ choice, `claude-sonnet-5.5`, needed more credits per turn than the
 grant balance held, so the Plan seat runs `gpt-6-luna`. Later on
 15 Dec 2026 the CanTrust grant proved too small for large-context seat
 turns (turns failed on insufficient balance before any stage code was
-produced), so every seat was switched to `gemini-3.5-flash-lite` on the
+produced), so every seat was switched to `gemini-3.5-flash` on the
 Google AI Studio free tier (no card, no billing) and the submitted
 run restarted from Stage 1 in a fresh room. The failed attempts are
 kept in the run record. The first Gemini model tried,
 `gemini-flash-latest`, resolved to a model whose free tier allows
 only 20 requests per day and also dropped tool-call thought
-signatures between turns, so the seats run `gemini-3.5-flash-lite`
+signatures between turns, so the seats run `gemini-3.5-flash`
 through a local proxy that restores the signature placeholder and
-keeps reasoning effort low.
+keeps reasoning effort low. The lite model also ended seat turns silently without handoffs, so the seats were moved to `gemini-3.5-flash` before the submitted run restarted; stage code from the failed rooms was discarded and the result repository reset to its pre-stage state.
 
 ## Standing the factory up
 
@@ -191,7 +191,7 @@ Declared reuse, with licences where they apply:
 - **BAND / BAND Desktop** — room, seats, handoffs, and room record.
 - **OpenCode** — coding-agent runtime for every seat.
 - **Google AI Studio (Gemini free tier)** — hosted model access for
-  the seats during the submitted run (`gemini-3.5-flash-lite`); free
+  the seats during the submitted run (`gemini-3.5-flash`); free
   tier only, no card, billing, or paid plan. Earlier providers tried
   the same day: Coarena's free tier (`gpt-6-luna`, in maintenance
   mode) and CanTrust (`deepseek-v4.1-flash`, free signup grant too
@@ -207,7 +207,7 @@ Declared reuse, with licences where they apply:
 ## Costs and time
 
 - Model spend: $0. Seats run on the Google AI Studio free tier
-  (`gemini-3.5-flash-lite`); no card, billing, top-up, or paid plan is
+  (`gemini-3.5-flash`); no card, billing, top-up, or paid plan is
   used. Earlier same-day attempts consumed part of a CanTrust free
   signup grant before that provider was dropped (see the model switch
   record). Token usage is reported in the handover summary after the
