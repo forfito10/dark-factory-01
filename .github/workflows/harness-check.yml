@@ -1,0 +1,43 @@
+name: harness-check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: result
+      - uses: actions/checkout@v4
+        with:
+          repository: band-ai/starfield-buildathon-2026
+          path: challenge
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install harness
+        working-directory: challenge
+        run: |
+          pip install -r harness/requirements.txt
+          python -m playwright install --with-deps chromium || true
+      - name: Validate submission layout
+        working-directory: challenge
+        run: python -m harness check --track exposure ../result || true
+      - name: Run grading-mode suites (isolated, no outbound)
+        working-directory: challenge
+        run: |
+          if [ -d ../result/stage-1 ]; then
+            python -m harness run --track exposure --repo ../result --all --mode isolated --out harness-out || true
+            cat harness-out/report.json || true
+          else
+            echo "No stage-1 folder yet - notice pass."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harness-report
+          path: challenge/harness-out
+          if-no-files-found: ignore
