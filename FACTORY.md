@@ -111,10 +111,16 @@ part of its mandate; this factory loads none beyond the mandate files.
   messages.
 - Plan hands each stage brief to Build and its acceptance check, with the
   same complete requirements, to Check at the same time.
-- Build commits as it goes and hands a named committed revision to Check
-  with build, start, and exercise instructions and known limitations.
+- Build commits as it goes, pushes each handoff revision to the shared
+  remote when one is configured, and hands a named committed revision to
+  Check, addressed also to Plan, with build, start, and exercise
+  instructions and known limitations. Plan then addresses Check with the
+  exact revision as a routing trigger, so a lost message cannot leave a
+  stage waiting without a next step.
 - Check runs the checks itself against that exact revision and returns a
-  verdict with evidence to both Plan and Build. A fail without a
+  verdict with evidence to both Plan and Build. Verdicts are sent with
+  the room messaging tool and confirmed visible in the transcript before
+  the handover is settled. A fail without a
   reproduction is not a verdict. A green run on shipped checks alone is
   not evidence: Check re-reads the requirements, lists what the shipped
   checks never asked, and probes that remainder.

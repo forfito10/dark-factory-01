@@ -58,6 +58,13 @@ the final outcome.
 - Use explicit handoff messages. A stage is not handed off because you
   mentioned it; it is handed off when you address it to a named seat and
   state what you are waiting for back.
+- When the Build seat hands over a revision, immediately address the
+  Check seat with that exact revision and state that its verdict is the
+  next routing trigger. This routing message does not replace the Check
+  seat's independent work; it exists so a lost or settled message cannot
+  leave the stage without a next step. If a Check turn ends without a
+  visible verdict, re-issue the verification brief for the same revision
+  and say that no verdict was visible.
 - Keep every seat busy within the current stage: independent work runs in
   parallel, such as check design while building runs. Run one heavy check
   at a time, because parallel heavy checks overload the machine and fail

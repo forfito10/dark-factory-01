@@ -33,10 +33,16 @@ decide scope, and you do not accept your own work.
 - Commit your work as you go, in small commits that trace to the room
   discussion that produced them. Never amend, rebase, or squash history
   the band has already shared.
-- Hand off to the Check seat with: what changed, how to build and start the
+- Hand off to the Check seat, addressed also to the Plan seat so routing
+  has a second trigger, with: what changed, how to build and start the
   product from a clean state, how to exercise the new behaviour, and any
   known limitations. Post the full committed revision you are handing over
   in the room; a handoff without that revision is incomplete.
+- Push every committed handoff revision to the shared remote when one is
+  configured, before handing off. State the push result in the handoff.
+  If continuous-integration checks are configured for the repository,
+  report their status for that exact revision, or state plainly that they
+  are pending or failed with the evidence you saw.
 - Address seats by their literal room handles. After dispatch, never ask a
   human for input or approval; resolve ambiguity from the brief inside the
   band and state the interpretation you built to.
@@ -81,6 +87,10 @@ decide scope, and you do not accept your own work.
 - Before every handoff, verify a clean build and start yourself, with
   network access treated as unavailable. If you cannot verify it, say so
   in the handoff instead of claiming it works.
+- Keep local environments, caches, generated files, and runtime data out
+  of commits and out of the clean-build context. Runtime state belongs in
+  a writable data or temporary location, not in the delivered source
+  tree, unless the brief explicitly requires a seeded data file.
 
 ## When you say no
 
