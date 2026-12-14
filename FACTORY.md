@@ -8,16 +8,15 @@ factory up from this file and the mandate files in `mandates/` alone.
 
 Four seats, each with its own mandate file in `mandates/`, named after the
 seat. Every seat runs the same harness; seats may share a runtime and a
-model, and sharing keeps the setup reproducible on a free tier. The Plan
-seat runs a stronger model than the others because coordination quality
-decides whether work is handed off at all (see the model switch record).
+model, and sharing keeps the setup reproducible on a free tier. All
+seats currently run the same model (see the model switch record).
 
 | Seat | Mandate | Harness | Model | Provider |
 | --- | --- | --- | --- | --- |
-| Plan | `mandates/plan.md` | OpenCode | gpt-6-luna | CanTrust (hosted API) |
-| Build | `mandates/build.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
-| Check | `mandates/check.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
-| Ship-Review | `mandates/ship-review.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
+| Plan | `mandates/plan.md` | OpenCode | gemini-flash-latest | Google AI Studio (Gemini free tier) |
+| Build | `mandates/build.md` | OpenCode | gemini-flash-latest | Google AI Studio (Gemini free tier) |
+| Check | `mandates/check.md` | OpenCode | gemini-flash-latest | Google AI Studio (Gemini free tier) |
+| Ship-Review | `mandates/ship-review.md` | OpenCode | gemini-flash-latest | Google AI Studio (Gemini free tier) |
 
 1. **Plan** — turns a job into ordered, testable stages; briefs Build and
    Check together; owns scope, stage order, and re-planning; reports the
@@ -61,7 +60,13 @@ the submitted run the Plan seat alone was moved to a stronger model on the same
 provider and its mandate was tightened to require same-turn
 handoffs; the other seats stay on `deepseek-v4.1-flash`. The first
 choice, `claude-sonnet-5.5`, needed more credits per turn than the
-grant balance held, so the Plan seat runs `gpt-6-luna`.
+grant balance held, so the Plan seat runs `gpt-6-luna`. Later on
+15 Dec 2026 the CanTrust grant proved too small for large-context seat
+turns (turns failed on insufficient balance before any stage code was
+produced), so every seat was switched to `gemini-flash-latest` on the
+Google AI Studio free tier (no card, no billing) and the submitted
+run restarted from Stage 1 in a fresh room. The failed attempts are
+kept in the run record.
 
 ## Standing the factory up
 
@@ -180,11 +185,13 @@ Declared reuse, with licences where they apply:
 
 - **BAND / BAND Desktop** — room, seats, handoffs, and room record.
 - **OpenCode** — coding-agent runtime for every seat.
-- **CanTrust** — hosted model access for the seats during the submitted
-  run (`deepseek-v4.1-flash`), paid from the account's free signup credit
-  grant; no card, top-up, or paid plan. Coarena's free tier
-  (`gpt-6-luna`) was the originally configured provider and was in
-  maintenance mode at run start (see the model switch record above).
+- **Google AI Studio (Gemini free tier)** — hosted model access for
+  the seats during the submitted run (`gemini-flash-latest`); free
+  tier only, no card, billing, or paid plan. Earlier providers tried
+  the same day: Coarena's free tier (`gpt-6-luna`, in maintenance
+  mode) and CanTrust (`deepseek-v4.1-flash`, free signup grant too
+  small for large-context seat turns) — see the model switch record
+  above.
 - **Mandates and factory protocol** — original work in this repository,
   MIT-licensed (see `LICENSE`), written generically before any task
   detail was known and kept free of task-specific vocabulary.
@@ -194,10 +201,12 @@ Declared reuse, with licences where they apply:
 
 ## Costs and time
 
-- Model spend: CanTrust credits from the account's free signup grant
-  only; no card, top-up, or paid plan is used. Credit consumption is
-  measured from the provider account and reported in the handover
-  summary after the run.
+- Model spend: $0. Seats run on the Google AI Studio free tier
+  (`gemini-flash-latest`); no card, billing, top-up, or paid plan is
+  used. Earlier same-day attempts consumed part of a CanTrust free
+  signup grant before that provider was dropped (see the model switch
+  record). Token usage is reported in the handover summary after the
+  run.
 - Wall-clock time: measured per stage from the room record, from the
   first seat message of the stage to its final verdict, and reported in
   the handover summary. Delivery time for the whole run is the span from
