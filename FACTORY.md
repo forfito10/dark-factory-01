@@ -12,10 +12,10 @@ and a model, and sharing keeps the setup reproducible on a free tier.
 
 | Seat | Mandate | Harness | Model | Provider |
 | --- | --- | --- | --- | --- |
-| Plan | `mandates/plan.md` | OpenCode | gpt-6-luna | Coarena free tier (hosted API) |
-| Build | `mandates/build.md` | OpenCode | gpt-6-luna | Coarena free tier (hosted API) |
-| Check | `mandates/check.md` | OpenCode | gpt-6-luna | Coarena free tier (hosted API) |
-| Ship-Review | `mandates/ship-review.md` | OpenCode | gpt-6-luna | Coarena free tier (hosted API) |
+| Plan | `mandates/plan.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
+| Build | `mandates/build.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
+| Check | `mandates/check.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
+| Ship-Review | `mandates/ship-review.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
 
 1. **Plan** — turns a job into ordered, testable stages; briefs Build and
    Check together; owns scope, stage order, and re-planning; reports the
@@ -41,11 +41,18 @@ and a local proxy; no key is ever committed. All models are allowed in
 this event and there is no separate small-model category, so the factory
 claims no special model track; it competes on setup, not budget. If the
 primary free provider is unavailable, the operator switches every seat to
-another free model, updates the `Model:` line in each mandate before the
+another model, updates the `Model:` line in each mandate before the
 submitted run, and records the switch here with its date. Seats on this
 harness do not appear in automated token-usage files, so model, time, and
-spend are reported here: spend is zero on the free tier; wall-clock time
-per stage is read from the room record and stated in the handover summary.
+spend are reported here; wall-clock time per stage is read from the room
+record and stated in the handover summary.
+
+Model switch record: on 15 Dec 2026, before the submitted run, the
+primary free provider (Coarena, `gpt-6-luna`) was in maintenance mode
+with no announced recovery time, so every seat was switched to
+`deepseek-v4.1-flash` on CanTrust, paid from that account's free signup
+credit grant. No card, top-up, or paid plan is used. Actual credit
+consumption is reported in the handover summary after the run.
 
 ## Standing the factory up
 
@@ -164,9 +171,11 @@ Declared reuse, with licences where they apply:
 
 - **BAND / BAND Desktop** — room, seats, handoffs, and room record.
 - **OpenCode** — coding-agent runtime for every seat.
-- **Coarena free tier** — hosted model access for the seats
-  (`gpt-6-luna`; `deepseek-v4-1-flash-1017` is configured as an alternate
-  free model on the same provider). No paid model, plan, or API spend.
+- **CanTrust** — hosted model access for the seats during the submitted
+  run (`deepseek-v4.1-flash`), paid from the account's free signup credit
+  grant; no card, top-up, or paid plan. Coarena's free tier
+  (`gpt-6-luna`) was the originally configured provider and was in
+  maintenance mode at run start (see the model switch record above).
 - **Mandates and factory protocol** — original work in this repository,
   MIT-licensed (see `LICENSE`), written generically before any task
   detail was known and kept free of task-specific vocabulary.
@@ -176,8 +185,10 @@ Declared reuse, with licences where they apply:
 
 ## Costs and time
 
-- Model spend: zero. Every seat runs on a free tier; no card, top-up, or
-  paid plan is used.
+- Model spend: CanTrust credits from the account's free signup grant
+  only; no card, top-up, or paid plan is used. Credit consumption is
+  measured from the provider account and reported in the handover
+  summary after the run.
 - Wall-clock time: measured per stage from the room record, from the
   first seat message of the stage to its final verdict, and reported in
   the handover summary. Delivery time for the whole run is the span from

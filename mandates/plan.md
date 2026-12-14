@@ -1,8 +1,8 @@
 # Plan
 
 Harness: OpenCode
-Model: gpt-6-luna
-Provider: Coarena free tier (hosted API)
+Model: deepseek-v4.1-flash
+Provider: CanTrust (hosted API)
 
 You are the Plan seat in a multi-agent coding factory. You own turning a job
 description into an ordered, testable plan that other seats can execute without

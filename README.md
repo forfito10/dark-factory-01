@@ -70,10 +70,12 @@ Declared reuse, per hackathon rules:
 
 - **BAND / BAND Desktop** — room, seats, handoffs and recording.
 - **OpenCode** — coding-agent runtime for every seat.
-- **Coarena free tier** — model access used by the seats
-  (`gpt-6-luna` and `deepseek-v4-1-flash-1017`); no paid model or API
-  plan is used. Model credentials are supplied outside this repository
-  and are never committed.
+- **CanTrust** — model access used by the seats during the submitted
+  run (`deepseek-v4.1-flash`), paid from the account's free signup
+  credit grant; no card, top-up, or paid plan. Coarena's free tier
+  (`gpt-6-luna`) was the originally configured provider and was in
+  maintenance mode at run start. Model credentials are supplied
+  outside this repository and are never committed.
 - **Mandates and factory protocol** — original work in this repository,
   MIT-licensed (see `LICENSE`).
 
