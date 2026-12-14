@@ -7,12 +7,14 @@ factory up from this file and the mandate files in `mandates/` alone.
 ## Seats
 
 Four seats, each with its own mandate file in `mandates/`, named after the
-seat. Every seat runs the same harness and model; seats may share a runtime
-and a model, and sharing keeps the setup reproducible on a free tier.
+seat. Every seat runs the same harness; seats may share a runtime and a
+model, and sharing keeps the setup reproducible on a free tier. The Plan
+seat runs a stronger model than the others because coordination quality
+decides whether work is handed off at all (see the model switch record).
 
 | Seat | Mandate | Harness | Model | Provider |
 | --- | --- | --- | --- | --- |
-| Plan | `mandates/plan.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
+| Plan | `mandates/plan.md` | OpenCode | claude-sonnet-5.5 | CanTrust (hosted API) |
 | Build | `mandates/build.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
 | Check | `mandates/check.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
 | Ship-Review | `mandates/ship-review.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
@@ -52,7 +54,12 @@ primary free provider (Coarena, `gpt-6-luna`) was in maintenance mode
 with no announced recovery time, so every seat was switched to
 `deepseek-v4.1-flash` on CanTrust, paid from that account's free signup
 credit grant. No card, top-up, or paid plan is used. Actual credit
-consumption is reported in the handover summary after the run.
+consumption is reported in the handover summary after the run. In
+practice runs the same day, the coordinator seat on that model twice
+ended its turn after reconnaissance without sending handoffs, so before
+the submitted run the Plan seat alone was moved to `claude-sonnet-5.5`
+on the same provider and its mandate was tightened to require
+same-turn handoffs; the other seats stay on `deepseek-v4.1-flash`.
 
 ## Standing the factory up
 
