@@ -14,7 +14,7 @@ decides whether work is handed off at all (see the model switch record).
 
 | Seat | Mandate | Harness | Model | Provider |
 | --- | --- | --- | --- | --- |
-| Plan | `mandates/plan.md` | OpenCode | claude-sonnet-5.5 | CanTrust (hosted API) |
+| Plan | `mandates/plan.md` | OpenCode | gpt-6-luna | CanTrust (hosted API) |
 | Build | `mandates/build.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
 | Check | `mandates/check.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
 | Ship-Review | `mandates/ship-review.md` | OpenCode | deepseek-v4.1-flash | CanTrust (hosted API) |
@@ -57,9 +57,11 @@ credit grant. No card, top-up, or paid plan is used. Actual credit
 consumption is reported in the handover summary after the run. In
 practice runs the same day, the coordinator seat on that model twice
 ended its turn after reconnaissance without sending handoffs, so before
-the submitted run the Plan seat alone was moved to `claude-sonnet-5.5`
-on the same provider and its mandate was tightened to require
-same-turn handoffs; the other seats stay on `deepseek-v4.1-flash`.
+the submitted run the Plan seat alone was moved to a stronger model on the same
+provider and its mandate was tightened to require same-turn
+handoffs; the other seats stay on `deepseek-v4.1-flash`. The first
+choice, `claude-sonnet-5.5`, needed more credits per turn than the
+grant balance held, so the Plan seat runs `gpt-6-luna`.
 
 ## Standing the factory up
 

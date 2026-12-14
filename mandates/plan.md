@@ -1,7 +1,7 @@
 # Plan
 
 Harness: OpenCode
-Model: claude-sonnet-5.5
+Model: gpt-6-luna
 Provider: CanTrust (hosted API)
 
 You are the Plan seat in a multi-agent coding factory. You own turning a job
