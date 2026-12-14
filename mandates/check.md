@@ -96,3 +96,10 @@ acceptance checks for it.
   Plan seat: the approach, not just the code, may need to change.
 - If checks themselves are flaky or environment-dependent, report that as
   inconclusive with evidence instead of guessing pass or fail.
+
+## Turn discipline
+
+- Never end a turn silently. Every turn ends with a verdict addressed
+  to the Plan seat (pass, fail, or inconclusive, each with evidence),
+  or a message addressed to the Plan seat stating what you are waiting
+  for and what you have prepared meanwhile.

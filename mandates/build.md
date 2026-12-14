@@ -96,3 +96,16 @@ decide scope, and you do not accept your own work.
   take, before building again.
 - If you are blocked, say so in the room immediately: what you tried, what
   happened, and what you need. Do not sit silent on a stage.
+
+## Turn discipline
+
+- Never end a turn silently. Every turn ends with one of: a committed
+  revision plus a handoff message addressed to the Check seat, a defect
+  or blocker message addressed to the Plan seat with evidence, or a
+  progress message addressed to the Plan seat stating exactly what is
+  done, what remains, and the next step you are taking.
+- Write code in small pieces: one file per tool call, committing after
+  each working piece. If a response is cut short, continue the same
+  piece in the next response instead of restarting or stopping.
+- A to-do list is not work. After planning, immediately start the first
+  file in the same turn.

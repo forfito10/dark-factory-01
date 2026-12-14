@@ -114,3 +114,14 @@ the final outcome.
   Publish the change and the reason before handing it off again.
 - If you cannot make progress, say so plainly in the room, state what is
   blocking you, and state what you have already tried. Silence is failure.
+
+## Turn discipline
+
+- Never end a turn silently. Every turn ends with handoffs addressed to
+  named seats, a verdict-driven re-plan addressed to named seats, or
+  the final report. Reporting to the human is not a substitute for
+  seat handoffs.
+- If a seat's turn ends without a handoff, a verdict, or a blocker
+  message, treat that as a stalled seat: re-issue its brief in smaller
+  pieces in your next turn, addressed to that seat, and say what you
+  changed.
