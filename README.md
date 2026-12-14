@@ -1,5 +1,10 @@
 # Dark Factory
 
+Team KingRadum (solo), Dark Factory Hackathon by Starfield Labs with BAND.
+Track: Exposure. This repository is the factory's result repository: the
+generic mandates and factory description the band runs on, the room record
+of the submitted run, and one complete service folder per finished stage.
+
 A multi-agent dark factory on BAND: a team of coding-agent seats that
 plans the work, builds it, checks its own results, and hands over a
 finished product — with no human steering during a submitted run.
@@ -8,14 +13,14 @@ finished product — with no human steering during a submitted run.
 
 Four seats, each with its own generic mandate file in `mandates/`:
 
-1. **Plan** (`mandates/01-plan.md`) — turns a job into ordered, testable
+1. **Plan** (`mandates/plan.md`) — turns a job into ordered, testable
    stages; briefs Build and Check together; owns scope and re-planning.
-2. **Build** (`mandates/02-build.md`) — implements one stage at a time;
+2. **Build** (`mandates/build.md`) — implements one stage at a time;
    keeps the repository buildable; never accepts its own work.
-3. **Check** (`mandates/03-check.md`) — independent verification from the
+3. **Check** (`mandates/check.md`) — independent verification from the
    brief, clean-build first; pass / fail / inconclusive verdicts with
    reproductions; never fixes what it checks.
-4. **Ship / Review** (`mandates/04-ship-review.md`) — final whole-product
+4. **Ship-Review** (`mandates/ship-review.md`) — final whole-product
    review, delivery checklist, documentation and handover summary.
 
 The mandates are deliberately generic: another team building something
@@ -44,9 +49,20 @@ handoff protocol, stage discipline, and clean-container discipline.
 
 ## Repository layout
 
-- `FACTORY.md` — factory description, handoff protocol, disciplines.
-- `mandates/` — the four generic seat mandates.
-- Room exports and the finished product are added here during a run.
+- `README.md` — team, track, and how to read this repository.
+- `FACTORY.md` — the factory: seats, design choices, costs, and how it
+  catches bad work. Enough, with `mandates/`, to stand the factory up.
+- `mandates/` — one generic mandate file per seat, named after the seat,
+  each naming the harness and model the seat runs.
+- `room.json` — the submitted run's room, downloaded unchanged from the
+  BAND console (full session), added when the run finishes.
+- `usage.json` — model usage for the run, added before submission.
+  Seats on the OpenCode harness do not appear in automated usage files,
+  so their model, time, and spend are also reported in `FACTORY.md`.
+- `stage-1/` to `stage-4/` — one complete, buildable service per finished
+  stage, each with its own `Dockerfile`, `RUN.md`, and source, added by
+  the band during the run. Each stage folder is the previous one carried
+  forward and extended.
 
 ## Reused tools and models
 
@@ -63,12 +79,12 @@ Declared reuse, per hackathon rules:
 
 ## Container check
 
-The clean-container gate for the finished product: when a
-`Dockerfile` exists at the repository root, CI
-(`.github/workflows/container-check.yml`) builds the image and
-starts it with `--network none`, then checks the container is running
-(or exited cleanly) and prints its logs. Until a Dockerfile lands,
-the job passes with a notice.
+Every stage folder must build and run from a clean container with no
+outbound network, following only its `RUN.md`. CI
+(`.github/workflows/container-check.yml`) builds each stage folder's
+image and starts it with `--network none`, then checks the container is
+running (or exited cleanly) and prints its logs. Until a stage folder
+lands, the job passes with a notice.
 
 ## Licence
 
