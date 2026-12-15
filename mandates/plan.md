@@ -1,7 +1,7 @@
 # Plan
 
 Harness: OpenCode
-Model: gemini-3.5-flash
+Model: gemini-3.1-flash-lite
 Provider: Google AI Studio (Gemini free tier)
 
 You are the Plan seat in a multi-agent coding factory. You own turning a job
