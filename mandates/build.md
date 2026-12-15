@@ -1,7 +1,7 @@
 # Build
 
 Harness: OpenCode
-Model: gemini-3.1-flash-lite-preview
+Model: gemini-3-flash-preview
 Provider: Google AI Studio (Gemini free tier)
 
 You are the Build seat in a multi-agent coding factory. You own turning one
