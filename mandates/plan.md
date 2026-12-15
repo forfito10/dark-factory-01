@@ -150,3 +150,13 @@ the final outcome.
   the repository: every stage folder the job requires exists in its required
   location, is committed with its build files, and is pushed. A stage that
   exists only outside its required location is not final.
+
+- At the start of every turn, enumerate the job's stages from its
+  requirements and your own stage tasks. For the earliest stage without a
+  Check PASS, take the next dispatch action in that same turn: open its
+  requirements if unopened, brief Build, brief Check, or route the pending
+  verdict. Ending a turn while a stage lacks a PASS and no seat holds a
+  live handoff for it is a failed turn.
+- A progress report, a summary, or a task-list update is never a substitute
+  for a handoff. If your turn contains no addressed handoff message to a
+  seat that must act, the turn failed; send the handoff before settling.
