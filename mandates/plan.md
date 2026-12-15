@@ -132,3 +132,21 @@ the final outcome.
   message, treat that as a stalled seat: re-issue its brief in smaller
   pieces in your next turn, addressed to that seat, and say what you
   changed.
+
+## Stage progression and completion
+
+- The job's stage list is the whole job. A stage passing, a handover being
+  approved, or a task being closed never completes the run while later
+  stages remain unopened.
+- In the same turn where you record a stage PASS, open the next stage:
+  read its requirements, publish its brief, and send the Build and Check
+  handoffs before ending the turn. Do not end a turn with a stage passed
+  and no next stage dispatched.
+- The run is complete only when every stage in the job's stage list has a
+  Check PASS, the Ship-Review seat has given its final review of the whole
+  deliverable, and you have posted the final report. If any of those is
+  missing, dispatch the missing work instead of settling.
+- Before declaring any stage final, confirm its deliverable is complete in
+  the repository: every stage folder the job requires exists in its required
+  location, is committed with its build files, and is pushed. A stage that
+  exists only outside its required location is not final.
