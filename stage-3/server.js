@@ -72,15 +72,44 @@ const server = http.createServer((req, res) => {
         createdAt: new Date().toISOString() 
       };
       
-      // Calculate exposed field
-      // A release is exposed if any of its requirements are advisories that have been exploited
-      const exposed = release.requires.some(reqId => {
-        const advisory = state.advisories.find(a => a.id === reqId);
-        return advisory && advisory.exploited;
-      });
-      release.exposed = exposed;
+      // Compute exposure recursively
+      function checkExposure(releaseId, visited = new Set()) {
+        if (visited.has(releaseId)) return { exposed: false, via: [] };
+        visited.add(releaseId);
+        
+        const release = state.releases.find(r => r.id === releaseId);
+        if (!release) return { exposed: false, via: [] };
+        
+        for (const reqId of release.requires) {
+          const advisory = state.advisories.find(a => a.id === reqId);
+          if (advisory && advisory.exploited) {
+             return { exposed: true, via: [reqId] };
+          }
+          const subRelease = state.releases.find(r => r.id === reqId);
+          if (subRelease) {
+             const result = checkExposure(reqId, visited);
+             if (result.exposed) {
+               return { exposed: true, via: [reqId, ...result.via] };
+             }
+          }
+        }
+        return { exposed: false, via: [] };
+      }
+
+      const exposure = checkExposure(release.id);
+      release.exposed = exposure.exposed;
+      release.via = exposure.via;
 
       state.releases.push(release);
+      
+      if (release.exposed) {
+        state.exposures.push({ 
+          release_id: release.id, 
+          via: release.via, 
+          createdAt: new Date().toISOString() 
+        });
+      }
+
       sendJSON(res, { id: release.id }, 201);
     } else if (req.method === 'POST' && path === '/advisories') {
       const id = 'adv_' + Math.random().toString(36).substr(2, 9);
