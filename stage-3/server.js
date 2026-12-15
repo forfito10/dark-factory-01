@@ -71,16 +71,17 @@ const server = http.createServer((req, res) => {
         requires: requires || [], 
         createdAt: new Date().toISOString() 
       };
+      state.releases.push(release);
       
       // Compute exposure recursively
       function checkExposure(releaseId, visited = new Set()) {
         if (visited.has(releaseId)) return { exposed: false, via: [] };
         visited.add(releaseId);
         
-        const release = state.releases.find(r => r.id === releaseId);
-        if (!release) return { exposed: false, via: [] };
+        const r = state.releases.find(r => r.id === releaseId);
+        if (!r) return { exposed: false, via: [] };
         
-        for (const reqId of release.requires) {
+        for (const reqId of r.requires) {
           const advisory = state.advisories.find(a => a.id === reqId);
           if (advisory && advisory.exploited) {
              return { exposed: true, via: [reqId] };
@@ -99,8 +100,6 @@ const server = http.createServer((req, res) => {
       const exposure = checkExposure(release.id);
       release.exposed = exposure.exposed;
       release.via = exposure.via;
-
-      state.releases.push(release);
       
       if (release.exposed) {
         state.exposures.push({ 
