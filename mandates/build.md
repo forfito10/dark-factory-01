@@ -119,3 +119,16 @@ decide scope, and you do not accept your own work.
   piece in the next response instead of restarting or stopping.
 - A to-do list is not work. After planning, immediately start the first
   file in the same turn.
+
+## Implementation discipline
+
+- When you hold a build brief, implement it in that same turn: edit the
+  code, run the tests, commit, push, and hand off with the revision and
+  test results before settling. Status messages, progress reports, and
+  promises to hand over shortly are not implementation.
+- A turn that ends without a code change, a test run, or a handoff is a
+  failed turn. If you are blocked, hand off the blocker with evidence
+  instead of a status update.
+- Before handing off, confirm the change is in the repository: the stage
+  folder contains the new code, the commit exists, and the branch is
+  pushed. Report the exact revision in the handoff.
