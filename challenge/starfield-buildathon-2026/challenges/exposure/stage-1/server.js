@@ -49,33 +49,61 @@ const server = http.createServer((req, res) => {
     state = { resetCount: state.resetCount + 1, tokens: [], releases: [], advisories: [], deployments: {}, plans: [], exposures: [] };
     sendEmpty(res);
   } else if (req.method === 'POST' && path === '/tokens') {
-    // TODO: implement logic
-    sendJSON(res, { token: 'mock-token' }, 201);
+    const token = 'tok_' + Math.random().toString(36).substr(2, 9);
+    state.tokens.push({ token, createdAt: new Date().toISOString() });
+    sendJSON(res, { token }, 201);
   } else if (req.method === 'POST' && path === '/releases') {
-    // TODO: implement logic
-    sendJSON(res, { id: 'release-1' }, 201);
+    const id = 'rel_' + Math.random().toString(36).substr(2, 9);
+    state.releases.push({ id, createdAt: new Date().toISOString() });
+    sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && path === '/advisories') {
-    // TODO: implement logic
-    sendJSON(res, { id: 'adv-1' }, 201);
+    const id = 'adv_' + Math.random().toString(36).substr(2, 9);
+    state.advisories.push({ id, exploited: false, createdAt: new Date().toISOString() });
+    sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && match('/advisories/{advisory_id}/exploited')) {
-    // TODO: implement logic
-    sendEmpty(res);
+    const params = match('/advisories/{advisory_id}/exploited');
+    const advisory = state.advisories.find(a => a.id === params.advisory_id);
+    if (advisory) {
+        advisory.exploited = true;
+        sendEmpty(res);
+    } else {
+        sendJSON(res, { error: 'Not Found' }, 404);
+    }
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/scans')) {
-    // TODO: implement logic
+    const params = match('/deployments/{deployment_id}/scans');
+    if (!state.deployments[params.deployment_id]) {
+        state.deployments[params.deployment_id] = { scans: [] };
+    }
+    state.deployments[params.deployment_id].scans.push({ scannedAt: new Date().toISOString() });
     sendEmpty(res);
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
-    // TODO: implement logic
-    sendJSON(res, { id: 'dep-1' });
+    const params = match('/deployments/{deployment_id}');
+    const deployment = state.deployments[params.deployment_id];
+    if (deployment) {
+        sendJSON(res, { id: params.deployment_id, ...deployment });
+    } else {
+        sendJSON(res, { error: 'Not Found' }, 404);
+    }
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
-    // TODO: implement logic
+    const params = match('/deployments/{deployment_id}/changes');
+    if (!state.deployments[params.deployment_id]) {
+        state.deployments[params.deployment_id] = { changes: [] };
+    }
+    state.deployments[params.deployment_id].changes.push({ changedAt: new Date().toISOString() });
     sendEmpty(res);
   } else if (req.method === 'GET' && path === '/exposures') {
-    sendJSON(res, []);
+    sendJSON(res, state.exposures);
   } else if (req.method === 'POST' && path === '/plans') {
-    // TODO: implement logic
-    sendJSON(res, { id: 'plan-1' }, 201);
+    const id = 'plan_' + Math.random().toString(36).substr(2, 9);
+    state.plans.push({ id, createdAt: new Date().toISOString() });
+    sendJSON(res, { id }, 201);
   } else if (req.method === 'GET' && path === '/summary') {
-    sendJSON(res, { summary: 'todo' });
+    sendJSON(res, { 
+        tokenCount: state.tokens.length,
+        releaseCount: state.releases.length,
+        advisoryCount: state.advisories.length,
+        planCount: state.plans.length
+    });
   } else if (req.method === 'GET' && path === '/_test/export') {
     sendJSON(res, state);
   } else {
