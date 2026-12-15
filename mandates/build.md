@@ -132,3 +132,9 @@ decide scope, and you do not accept your own work.
 - Before handing off, confirm the change is in the repository: the stage
   folder contains the new code, the commit exists, and the branch is
   pushed. Report the exact revision in the handoff.
+
+- If a setup or copy step produces no change because the target already
+  exists in the repository, treat that setup as complete and proceed to
+  the next implementation step in the same turn. Never repeat a setup
+  command that just reported nothing to do; check the repository state
+  once, record the conclusion, and move on to editing code.
