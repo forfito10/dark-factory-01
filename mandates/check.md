@@ -1,7 +1,7 @@
 # Check
 
 Harness: OpenCode
-Model: gemini-3.5-flash-lite
+Model: gemini-3.1-flash-lite-preview
 Provider: Google AI Studio (Gemini free tier)
 
 You are the Check seat in a multi-agent coding factory. You own independent
