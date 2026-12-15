@@ -29,6 +29,46 @@ function sendEmpty(res, statusCode = 204) {
   res.end();
 }
 
+// Exposure helpers
+function checkExposure(releaseId, visited = new Set()) {
+  if (visited.has(releaseId)) return { exposed: false, via: [] };
+  visited.add(releaseId);
+  
+  const r = state.releases.find(r => r.id === releaseId);
+  if (!r) return { exposed: false, via: [] };
+  
+  for (const reqId of r.requires) {
+    const advisory = state.advisories.find(a => a.id === reqId);
+    if (advisory && advisory.exploited) {
+        return { exposed: true, via: [reqId] };
+    }
+    const subRelease = state.releases.find(r => r.id === reqId);
+    if (subRelease) {
+        const result = checkExposure(reqId, visited);
+        if (result.exposed) {
+          return { exposed: true, via: [reqId, ...result.via] };
+        }
+    }
+  }
+  return { exposed: false, via: [] };
+}
+
+function recomputeAllExposures() {
+  state.exposures = [];
+  for (const r of state.releases) {
+    const exposure = checkExposure(r.id);
+    r.exposed = exposure.exposed;
+    r.via = exposure.via;
+    if (r.exposed) {
+      state.exposures.push({ 
+        release_id: r.id, 
+        via: r.via, 
+        createdAt: new Date().toISOString() 
+      });
+    }
+  }
+}
+
 const server = http.createServer((req, res) => {
   let body = '';
   req.on('data', chunk => { body += chunk.toString(); });
@@ -72,43 +112,7 @@ const server = http.createServer((req, res) => {
         createdAt: new Date().toISOString() 
       };
       state.releases.push(release);
-      
-      // Compute exposure recursively
-      function checkExposure(releaseId, visited = new Set()) {
-        if (visited.has(releaseId)) return { exposed: false, via: [] };
-        visited.add(releaseId);
-        
-        const r = state.releases.find(r => r.id === releaseId);
-        if (!r) return { exposed: false, via: [] };
-        
-        for (const reqId of r.requires) {
-          const advisory = state.advisories.find(a => a.id === reqId);
-          if (advisory && advisory.exploited) {
-             return { exposed: true, via: [reqId] };
-          }
-          const subRelease = state.releases.find(r => r.id === reqId);
-          if (subRelease) {
-             const result = checkExposure(reqId, visited);
-             if (result.exposed) {
-               return { exposed: true, via: [reqId, ...result.via] };
-             }
-          }
-        }
-        return { exposed: false, via: [] };
-      }
-
-      const exposure = checkExposure(release.id);
-      release.exposed = exposure.exposed;
-      release.via = exposure.via;
-      
-      if (release.exposed) {
-        state.exposures.push({ 
-          release_id: release.id, 
-          via: release.via, 
-          createdAt: new Date().toISOString() 
-        });
-      }
-
+      recomputeAllExposures();
       sendJSON(res, { id: release.id }, 201);
     } else if (req.method === 'POST' && path === '/advisories') {
       const id = 'adv_' + Math.random().toString(36).substr(2, 9);
@@ -119,6 +123,7 @@ const server = http.createServer((req, res) => {
       const advisory = state.advisories.find(a => a.id === params.advisory_id);
       if (advisory) {
           advisory.exploited = true;
+          recomputeAllExposures();
           sendEmpty(res);
       } else {
           sendJSON(res, { error: 'Not Found' }, 404);
