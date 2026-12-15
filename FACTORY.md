@@ -8,12 +8,12 @@ factory up from this file and the mandate files in `mandates/` alone.
 
 Four seats, each with its own mandate file in `mandates/`, named after the
 seat. Every seat runs the same harness; seats may share a runtime and a
-model, and sharing keeps the setup reproducible on a free tier. Plan and Build run `gemini-3.1-flash-lite`; Check and Ship-Review run `gemini-3.5-flash-lite` (see the model switch record); Ship-Review runs `gemini-3.1-flash-lite-preview` (see the model switch record for the quota-driven switches that led here).
+model, and sharing keeps the setup reproducible on a free tier. All four seats run `gemini-3.5-flash-lite` (the only free-tier bucket with quota remaining on 2026-12-15 after the other lite buckets reached their daily limits; see the model switch record) (see the model switch record); Ship-Review runs `gemini-3.1-flash-lite-preview` (see the model switch record for the quota-driven switches that led here).
 
 | Seat | Mandate | Harness | Model | Provider |
 | --- | --- | --- | --- | --- |
-| Plan | `mandates/plan.md` | OpenCode | gemini-3.1-flash-lite | Google AI Studio (Gemini free tier) |
-| Build | `mandates/build.md` | OpenCode | gemini-3.1-flash-lite | Google AI Studio (Gemini free tier) |
+| Plan | `mandates/plan.md` | OpenCode | gemini-3.5-flash-lite | Google AI Studio (Gemini free tier) |
+| Build | `mandates/build.md` | OpenCode | gemini-3.5-flash-lite | Google AI Studio (Gemini free tier) |
 | Check | `mandates/check.md` | OpenCode | gemini-3.5-flash-lite | Google AI Studio (Gemini free tier) |
 | Ship-Review | `mandates/ship-review.md` | OpenCode | gemini-3.1-flash-lite-preview | Google AI Studio (Gemini free tier) |
 
