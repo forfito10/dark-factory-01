@@ -72,7 +72,7 @@ const server = http.createServer((req, res) => {
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/scans')) {
     const params = match('/deployments/{deployment_id}/scans');
     if (!state.deployments[params.deployment_id]) {
-        state.deployments[params.deployment_id] = { scans: [] };
+        state.deployments[params.deployment_id] = { scans: [], changes: [] };
     }
     state.deployments[params.deployment_id].scans.push({ scannedAt: new Date().toISOString() });
     sendEmpty(res);
@@ -87,7 +87,7 @@ const server = http.createServer((req, res) => {
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
     const params = match('/deployments/{deployment_id}/changes');
     if (!state.deployments[params.deployment_id]) {
-        state.deployments[params.deployment_id] = { changes: [] };
+        state.deployments[params.deployment_id] = { scans: [], changes: [] };
     }
     state.deployments[params.deployment_id].changes.push({ changedAt: new Date().toISOString() });
     sendEmpty(res);
