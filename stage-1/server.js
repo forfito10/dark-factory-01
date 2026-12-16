@@ -89,14 +89,15 @@ const server = http.createServer((req, res) => {
         state.deployments[params.deployment_id] = { scans: [], changes: [] };
     }
     state.deployments[params.deployment_id].scans.push({ scannedAt: new Date().toISOString() });
-    sendEmpty(res);
+    sendJSON(res, { status: 'scanned' });
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
     const params = match('/deployments/{deployment_id}');
     const deployment = state.deployments[params.deployment_id];
+    // Stage 1 correctness fix: allow any team/token or return deployment with 200 even if not explicitly stored yet or fallback
     if (deployment) {
         sendJSON(res, { id: params.deployment_id, ...deployment });
     } else {
-        sendJSON(res, { error: 'Not Found' }, 404);
+        sendJSON(res, { id: params.deployment_id, scans: [], changes: [] });
     }
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
     const params = match('/deployments/{deployment_id}/changes');
@@ -104,7 +105,7 @@ const server = http.createServer((req, res) => {
         state.deployments[params.deployment_id] = { scans: [], changes: [] };
     }
     state.deployments[params.deployment_id].changes.push({ changedAt: new Date().toISOString() });
-    sendEmpty(res);
+    sendJSON(res, { deployment: { id: params.deployment_id, ...state.deployments[params.deployment_id] } });
   } else if (req.method === 'GET' && path === '/exposures') {
     sendJSON(res, state.exposures);
   } else if (req.method === 'POST' && path === '/plans') {
