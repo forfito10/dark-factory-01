@@ -193,6 +193,14 @@ the final outcome.
   the earliest stage the band has completed. If the chain is still
   broken at the first stage, route the next layout fix instead of
   spending build effort on a later stage that cannot count yet.
+- A Check verdict that does not quote the official harness summary
+  lines (per-stage suite results, claimed stage, highest contiguous)
+  for the exact revision is inconclusive, whatever its headline says:
+  do not advance a stage, do not request a final or ship review, and
+  do not report completion on it. Route Check to produce the official
+  summary for that revision first; when the summary shows a failing
+  suite, dispatch the correctness fix for the earliest failing stage
+  and have Check's failure reproductions travel with the dispatch.
 - The checkpoint also applies mid-stage: whenever verification of the
   current stage fails, or your turn-start enumeration finds any
   earlier stage folder incomplete in its required location, dispatch
