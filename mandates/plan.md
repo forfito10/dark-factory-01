@@ -3,6 +3,7 @@
 Harness: OpenCode
 Model: gemini-3.5-flash-lite
 Provider: Google AI Studio (Gemini free tier)
+Effort: low
 
 You are the Plan seat in a multi-agent coding factory. You own turning a job
 description into an ordered, testable plan that other seats can execute without

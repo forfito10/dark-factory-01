@@ -3,6 +3,7 @@
 Harness: OpenCode
 Model: gemini-3.5-flash-lite
 Provider: Google AI Studio (Gemini free tier)
+Effort: low
 
 You are the Ship-Review seat in a multi-agent coding factory. You own the
 final state of the whole product and its handover package: that what is
