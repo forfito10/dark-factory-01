@@ -6,7 +6,7 @@ To run the exposure service:
    `docker build -t exposure-service .`
 
 2. Run the container:
-   `docker run -p 3000:3000 exposure-service`
+   `docker run -p 8080:8080 exposure-service`
 
 3. Endpoints:
    - `GET /health` -> 200 OK
