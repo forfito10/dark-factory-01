@@ -6,7 +6,7 @@ To run the skeleton service:
    `docker build -t exposure-skeleton .`
 
 2. Run the container:
-   `docker run -p 3000:3000 exposure-skeleton`
+   `docker run -p 8080:8080 exposure-service`
 
 3. Endpoints:
    - `GET /health` -> 200 OK
