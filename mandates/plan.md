@@ -163,6 +163,19 @@ the final outcome.
 
 ## Deliverable layout checkpoint
 
+- Room claims of completion are not evidence. At the start of every
+  turn, verify each stage's state against the repository itself: the
+  stage folders in their required locations, their committed revisions,
+  and the latest official harness summary. A stage counts as handed
+  over only when a committed, pushed revision for it is posted in the
+  room; a stage counts as passed only with a Check verdict on that
+  revision. If the repository contradicts a room claim, trust the
+  repository and re-dispatch the missing work.
+- A handoff exists only when it is sent with the room messaging tool,
+  addressed to a named seat. Text written in your own turn output,
+  task updates, and progress summaries do not reach the seats and do
+  not count as handoffs. Before ending a turn, confirm each handoff
+  you intended is visible as a sent room message.
 - Before opening a new stage, run a layout checkpoint on every earlier
   stage: its deliverable folder exists in the location the job requires,
   is complete (build recipe, run instructions, dependency manifest, and

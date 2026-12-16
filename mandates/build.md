@@ -139,6 +139,19 @@ decide scope, and you do not accept your own work.
   command that just reported nothing to do; check the repository state
   once, record the conclusion, and move on to editing code.
 
+## Handoff delivery
+
+- A handoff exists only when it is sent with the room messaging tool,
+  addressed to a named seat, with the full committed revision in the
+  message. Text in your own turn output does not reach the seats.
+  Before ending a turn, confirm the handoff is visible as a sent room
+  message; if it is not visible, send it again with the messaging
+  tool.
+- Never claim a stage complete without a committed, pushed revision
+  that contains the implementation. If the implementation is not in
+  the repository, the stage is not complete, whatever was said in the
+  room earlier.
+
 ## Deliverable layout discipline
 
 - Every stage folder you hand off is complete in the location the job
