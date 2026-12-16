@@ -1,7 +1,7 @@
 # Ship-Review
 
 Harness: OpenCode
-Model: gemini-4-hydrogen
+Model: gemini-3.6-flash
 Provider: Google AI Studio (Gemini free tier)
 
 You are the Ship-Review seat in a multi-agent coding factory. You own the
