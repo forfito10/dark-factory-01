@@ -6,6 +6,9 @@ let state = {
   tokens: [],
   releases: [],
   advisories: [],
+  amendments: [],
+  withdrawals: [],
+  acceptances: [],
   deployments: {},
   plans: [],
   exposures: [],
@@ -58,7 +61,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && path === '/health') {
       sendJSON(res, { status: 'ok' });
     } else if (req.method === 'POST' && path === '/_test/reset') {
-      state = { resetCount: state.resetCount + 1, tokens: [], releases: [], advisories: [], deployments: {}, plans: [], exposures: [], yanks: [], freezes: [], ecosystems: state.ecosystems };
+      state = { resetCount: state.resetCount + 1, tokens: [], releases: [], advisories: [], amendments: [], withdrawals: [], acceptances: [], deployments: {}, plans: [], exposures: [], yanks: [], freezes: [], ecosystems: state.ecosystems };
       sendEmpty(res);
     } else if (req.method === 'POST' && path === '/tokens') {
       const token = 'tok_' + Math.random().toString(36).substr(2, 9);
@@ -82,6 +85,28 @@ const server = http.createServer((req, res) => {
       } else {
           sendJSON(res, { error: 'Not Found' }, 404);
       }
+    } else if (req.method === 'POST' && match('/advisories/{advisory_id}/amendments')) {
+      const params = match('/advisories/{advisory_id}/amendments');
+      const { description } = JSON.parse(req.body || "{}");
+      state.amendments.push({ advisory_id: params.advisory_id, description, createdAt: new Date().toISOString() });
+      sendEmpty(res);
+    } else if (req.method === 'POST' && match('/advisories/{advisory_id}/withdrawal')) {
+      const params = match('/advisories/{advisory_id}/withdrawal');
+      const { reason } = JSON.parse(req.body || "{}");
+      state.withdrawals.push({ advisory_id: params.advisory_id, reason, createdAt: new Date().toISOString() });
+      sendEmpty(res);
+    } else if (req.method === 'POST' && path === '/acceptances') {
+      const { advisory_id, risk_assessment } = JSON.parse(req.body || "{}");
+      state.acceptances.push({ advisory_id, risk_assessment, createdAt: new Date().toISOString() });
+      sendEmpty(res);
+    } else if (req.method === 'POST' && path === '/_test/import') {
+      const { advisories, amendments, withdrawals, acceptances, exposures } = JSON.parse(req.body || "{}");
+      state.advisories = advisories || state.advisories;
+      state.amendments = amendments || state.amendments;
+      state.withdrawals = withdrawals || state.withdrawals;
+      state.acceptances = acceptances || state.acceptances;
+      state.exposures = exposures || state.exposures;
+      sendEmpty(res);
     } else if (req.method === 'POST' && match('/deployments/{deployment_id}/scans')) {
       const params = match('/deployments/{deployment_id}/scans');
       if (!state.deployments[params.deployment_id]) {
@@ -107,18 +132,30 @@ const server = http.createServer((req, res) => {
       sendEmpty(res);
     } else if (req.method === 'GET' && path === '/exposures') {
       const asOf = parsedUrl.query.as_of;
-      sendJSON(res, state.exposures);
+      const known = parsedUrl.query.known === 'true';
+      const filteredExposures = state.exposures.filter(e => {
+          if (asOf && new Date(e.createdAt) > new Date(asOf)) return false;
+          return true;
+      });
+      sendJSON(res, filteredExposures);
     } else if (req.method === 'POST' && path === '/plans') {
       const id = 'plan_' + Math.random().toString(36).substr(2, 9);
       state.plans.push({ id, createdAt: new Date().toISOString() });
       sendJSON(res, { id }, 201);
     } else if (req.method === 'GET' && path === '/summary') {
       const asOf = parsedUrl.query.as_of;
+      const known = parsedUrl.query.known === 'true';
+      const filteredExposures = state.exposures.filter(e => {
+          if (asOf && new Date(e.createdAt) > new Date(asOf)) return false;
+          return true;
+      });
       sendJSON(res, { 
           tokenCount: state.tokens.length,
           releaseCount: state.releases.length,
           advisoryCount: state.advisories.length,
-          planCount: state.plans.length
+          planCount: state.plans.length,
+          exposureCount: filteredExposures.length,
+          acceptedCount: state.acceptances.length
       });
     } else if (req.method === 'GET' && path === '/_test/export') {
       sendJSON(res, state);
