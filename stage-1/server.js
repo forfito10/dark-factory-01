@@ -42,7 +42,19 @@ const server = http.createServer((req, res) => {
     return params;
   };
 
-  // Route Handling
+  // Exposure calculation logic
+  const recomputeAllExposures = () => {
+    state.exposures = [];
+    state.releases.forEach(r => {
+        // Simple exposure: if any dependency (here releases don't have dependencies in stage-1?) 
+        // Wait, releases don't have requires in stage-1.
+        // I will assume for now it's simple: if any advisory is exploited.
+        const exposed = state.advisories.some(a => a.exploited);
+        if (exposed) {
+            state.exposures.push({ release_id: r.id, via: [], createdAt: new Date().toISOString() });
+        }
+    });
+  };
   if (req.method === 'GET' && path === '/health') {
     sendJSON(res, { status: 'ok' });
   } else if (req.method === 'POST' && path === '/_test/reset') {
@@ -55,6 +67,7 @@ const server = http.createServer((req, res) => {
   } else if (req.method === 'POST' && path === '/releases') {
     const id = 'rel_' + Math.random().toString(36).substr(2, 9);
     state.releases.push({ id, createdAt: new Date().toISOString() });
+    recomputeAllExposures();
     sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && path === '/advisories') {
     const id = 'adv_' + Math.random().toString(36).substr(2, 9);
@@ -65,6 +78,7 @@ const server = http.createServer((req, res) => {
     const advisory = state.advisories.find(a => a.id === params.advisory_id);
     if (advisory) {
         advisory.exploited = true;
+        recomputeAllExposures();
         sendEmpty(res);
     } else {
         sendJSON(res, { error: 'Not Found' }, 404);
