@@ -225,6 +225,6 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(3000, '0.0.0.0', () => {
+server.listen(process.env.PORT || 8080, '0.0.0.0', () => {
   console.log('Server running on port 3000');
 });
