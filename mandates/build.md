@@ -172,3 +172,8 @@ decide scope, and you do not accept your own work.
   required folder, base each folder on the latest accepted version of
   that stage's work, keep the stage-by-stage accumulation intact, and
   hand off each folder as its own commit and push.
+- Before implementing or fixing a stage, confirm every earlier stage
+  folder is complete in its required location. If an earlier folder
+  is missing, incomplete, or uncommitted, hand that evidence back to
+  the Plan seat before writing implementation code: a stage built on
+  a broken chain cannot count, and the layout repair comes first.

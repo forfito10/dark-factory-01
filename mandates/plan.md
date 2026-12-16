@@ -193,3 +193,10 @@ the final outcome.
   the earliest stage the band has completed. If the chain is still
   broken at the first stage, route the next layout fix instead of
   spending build effort on a later stage that cannot count yet.
+- The checkpoint also applies mid-stage: whenever verification of the
+  current stage fails, or your turn-start enumeration finds any
+  earlier stage folder incomplete in its required location, dispatch
+  the layout repairs first and only then re-brief the current stage's
+  implementation, on the corrected base. A stage built on a broken
+  chain cannot count, so implementation effort spent before the chain
+  is repaired is wasted; say so in the room when you re-sequence.
