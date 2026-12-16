@@ -200,3 +200,14 @@ the final outcome.
   implementation, on the corrected base. A stage built on a broken
   chain cannot count, so implementation effort spent before the chain
   is repaired is wasted; say so in the room when you re-sequence.
+- Make the enumeration explicit: at the start of every turn, inspect
+  the repository and post, per stage, whether its folder exists in
+  the required location with its build recipe, run instructions,
+  dependency manifest, and source, committed and pushed. If any
+  stage up to the current one is incomplete by that list, your first
+  dispatch of the turn is the layout repair for the earliest
+  incomplete stage, split into small sequential sub-briefs to Build,
+  each ending in a commit, a push, and a handoff naming the revision,
+  with the acceptance check handed to Check at the same time. Do not
+  dispatch implementation or fix work for a later stage in a turn
+  where that list shows an incomplete earlier folder.
