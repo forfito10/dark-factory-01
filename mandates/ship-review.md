@@ -1,7 +1,7 @@
 # Ship-Review
 
 Harness: OpenCode
-Model: gemini-3.1-flash-lite-preview
+Model: gemini-3.5-flash-lite
 Provider: Google AI Studio (Gemini free tier)
 Effort: low
 
