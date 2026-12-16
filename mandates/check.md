@@ -130,3 +130,14 @@ acceptance checks for it.
 - If the official summary cannot be read for the revision, report the
   layout verdict inconclusive with the evidence you saw; never report
   a layout pass from local checks alone.
+- Reading the official summary is part of your job, not the Build
+  seat's: find the continuous-integration run for the exact revision
+  you are checking (for example `gh run list` filtered to that
+  revision, then `gh run view <run> --log`, and download the run's
+  harness report artifact when one is published), wait for it to
+  finish if it is still running, and quote its per-stage suite
+  results, claimed stage, and highest contiguous chain in your
+  verdict. "Summary not available" is acceptable only after those
+  reads fail, with the failing commands and their output as evidence;
+  a local pass without the official lines is inconclusive, and the
+  stage does not advance on it.
