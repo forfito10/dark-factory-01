@@ -36,8 +36,10 @@ const server = http.createServer(async (req, res) => {
   let authenticatedRole = null;
   let authenticatedTeamId = null;
 
-  if (token) {
-    if (token === 'feed-1') authenticatedRole = 'feed'; // Using the tokens from reset
+    if (token) {
+    if (state.tokens && state.tokens[token]) {
+        authenticatedRole = state.tokens[token];
+    } else if (token === 'feed-1') authenticatedRole = 'feed'; // Fallback
     else if (token === 'scan-1') authenticatedRole = 'scanner';
     else if (token === 'ops-1') authenticatedRole = 'ops';
     else {
