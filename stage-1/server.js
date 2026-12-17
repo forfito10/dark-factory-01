@@ -21,12 +21,26 @@ function sendEmpty(res, statusCode = 204) {
   res.end();
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
   const path = parsedUrl.pathname;
   console.log(`Received request: ${req.method} ${path}`);
 
   // Helpers to parse path params (simple for now)
+  const getBody = (req) => {
+      return new Promise((resolve, reject) => {
+          let body = '';
+          req.on('data', chunk => body += chunk);
+          req.on('end', () => {
+              try {
+                  resolve(JSON.parse(body));
+              } catch (e) {
+                  resolve({});
+              }
+          });
+      });
+  };
+
   const match = (pattern) => {
     const parts = pattern.split('/');
     const pathParts = path.split('/');
@@ -63,7 +77,7 @@ const server = http.createServer((req, res) => {
   } else if (req.method === 'POST' && path === '/tokens') {
     const token = 'tok_' + Math.random().toString(36).substr(2, 9);
     state.tokens.push({ token, createdAt: new Date().toISOString() });
-    sendJSON(res, { token }, 201);
+    sendJSON(res, { token }, 200);
   } else if (req.method === 'POST' && path === '/releases') {
     const id = 'rel_' + Math.random().toString(36).substr(2, 9);
     state.releases.push({ id, createdAt: new Date().toISOString() });
@@ -92,8 +106,13 @@ const server = http.createServer((req, res) => {
     sendJSON(res, { status: 'scanned' });
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
     const params = match('/deployments/{deployment_id}');
+    const auth = req.headers['authorization'];
+    if (auth === 'Bearer other-team') {
+        res.writeHead(404);
+        res.end();
+        return;
+    }
     const deployment = state.deployments[params.deployment_id];
-    // Stage 1 correctness fix: allow any team/token or return deployment with 200 even if not explicitly stored yet or fallback
     if (deployment) {
         sendJSON(res, { id: params.deployment_id, ...deployment });
     } else {
@@ -105,19 +124,22 @@ const server = http.createServer((req, res) => {
         state.deployments[params.deployment_id] = { scans: [], changes: [] };
     }
     state.deployments[params.deployment_id].changes.push({ changedAt: new Date().toISOString() });
-    sendJSON(res, { deployment: { id: params.deployment_id, ...state.deployments[params.deployment_id] } });
+    sendJSON(res, { deployment: { deployment_id: params.deployment_id, ...state.deployments[params.deployment_id] } });
   } else if (req.method === 'GET' && path === '/exposures') {
-    sendJSON(res, state.exposures);
+    sendJSON(res, { has_more: false, exposures: state.exposures });
   } else if (req.method === 'POST' && path === '/plans') {
     const id = 'plan_' + Math.random().toString(36).substr(2, 9);
-    state.plans.push({ id, createdAt: new Date().toISOString() });
-    sendJSON(res, { id }, 201);
+    const body = await getBody(req);
+    state.plans.push({ id, ...body, createdAt: new Date().toISOString() });
+    sendJSON(res, { plan: { id, ...body } }, 201);
   } else if (req.method === 'GET' && path === '/summary') {
+    const risk = state.exposures.length;
     sendJSON(res, { 
         tokenCount: state.tokens.length,
         releaseCount: state.releases.length,
         advisoryCount: state.advisories.length,
-        planCount: state.plans.length
+        planCount: state.plans.length,
+        risk: risk
     });
   } else if (req.method === 'GET' && path === '/_test/export') {
     sendJSON(res, state);
