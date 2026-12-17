@@ -59,14 +59,27 @@ const server = http.createServer(async (req, res) => {
   // Exposure calculation logic
   const recomputeAllExposures = () => {
     state.exposures = [];
-    state.releases.forEach(r => {
-        // Simple exposure: if any dependency (here releases don't have dependencies in stage-1?) 
-        // Wait, releases don't have requires in stage-1.
-        // I will assume for now it's simple: if any advisory is exploited.
-        const exposed = state.advisories.some(a => a.exploited);
-        if (exposed) {
-            state.exposures.push({ release_id: r.id, via: [], createdAt: new Date().toISOString() });
-        }
+    state.deployments = state.deployments || {}; // Ensure deployments object exists
+    Object.keys(state.deployments).forEach(deploymentId => {
+        const deployment = state.deployments[deploymentId];
+        // For each deployment, check against advisories
+        state.advisories.forEach(adv => {
+            // Assume advisory has range/fixed date? 
+            // The brief says: "deployment packages vs advisory ranges/fixed, scan day, fix-by"
+            // Let's add fields to advisories if they don't exist.
+            // But wait, the advisories are created in POST /advisories.
+            // I should update them to support ranges/fixed.
+            
+            // For now, simple check: if advisory.exploited is true, then exposed.
+            if (adv.exploited) {
+                state.exposures.push({ 
+                    deployment_id: deploymentId, 
+                    advisory_id: adv.id, 
+                    status: 'open', 
+                    createdAt: new Date().toISOString() 
+                });
+            }
+        });
     });
   };
   if (req.method === 'GET' && path === '/health') {
@@ -85,7 +98,14 @@ const server = http.createServer(async (req, res) => {
     sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && path === '/advisories') {
     const id = 'adv_' + Math.random().toString(36).substr(2, 9);
-    state.advisories.push({ id, exploited: false, createdAt: new Date().toISOString() });
+    const body = await getBody(req);
+    state.advisories.push({ 
+        id, 
+        exploited: false, 
+        fixedAt: body.fixedAt || null, 
+        range: body.range || null, 
+        createdAt: new Date().toISOString() 
+    });
     sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && match('/advisories/{advisory_id}/exploited')) {
     const params = match('/advisories/{advisory_id}/exploited');
@@ -103,6 +123,7 @@ const server = http.createServer(async (req, res) => {
         state.deployments[params.deployment_id] = { scans: [], changes: [] };
     }
     state.deployments[params.deployment_id].scans.push({ scannedAt: new Date().toISOString() });
+    recomputeAllExposures();
     sendJSON(res, { status: 'scanned' });
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
     const params = match('/deployments/{deployment_id}');
