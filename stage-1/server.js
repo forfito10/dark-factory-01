@@ -164,7 +164,7 @@ const server = http.createServer(async (req, res) => {
         return;
     }
     state.deployments[params.deployment_id].scans.push({ scannedAt: new Date().toISOString() });
-    sendJSON(res, { status: 'scanned' });
+    sendJSON(res, { status: 'scanned' }, 201);
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
       // Team role or Ops role
       const params = match('/deployments/{deployment_id}');
@@ -194,35 +194,56 @@ const server = http.createServer(async (req, res) => {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
-      const body = await getBody(req);
-      state.plans.push(body);
-      sendJSON(res, body, 201);
+      const body = await getBody(req) || {};
+      const id = 'plan_' + Math.random().toString(36).substr(2, 9);
+      const planItem = { id, ...body };
+      state.plans.push(planItem);
+      sendJSON(res, planItem, 201);
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
        if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
       const params = match('/deployments/{deployment_id}/changes');
-      sendEmpty(res, 204);
+      const body = await getBody(req) || {};
+      const id = 'chg_' + Math.random().toString(36).substr(2, 9);
+      sendJSON(res, { id, deployment_id: params.deployment_id, ...body }, 201);
   } else if (req.method === 'POST' && path === '/tokens') {
        if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
-      sendJSON(res, {}, 201);
+      const body = await getBody(req) || {};
+      const tokenVal = 'tok_' + Math.random().toString(36).substr(2, 9);
+      const resObj = { token: tokenVal, ...body };
+      sendJSON(res, resObj, 201);
   } else if (req.method === 'GET' && path === '/exposures') {
-      // Team can get their own, Ops can get all
-      // The previous impl didn't handle exposure filtering.
-      // Brief: "team: GET /deployments/{id} + own exposures."
-      // Let's just return all for now and see if we need to filter.
-      sendJSON(res, { exposures: [] });
+      if (authenticatedRole !== 'ops' && authenticatedRole !== 'team') {
+          sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
+          return;
+      }
+      let exposures = state.exposures || [];
+      if (authenticatedRole === 'team') {
+          exposures = exposures.filter(e => e.team_id === authenticatedTeamId);
+      }
+      sendJSON(res, { exposures, has_more: false });
+  } else if (req.method === 'GET' && path === '/summary') {
+      if (authenticatedRole !== 'ops') {
+          sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
+          return;
+      }
+      sendJSON(res, { summary: state.summary || {} });
   } else if (req.method === 'GET' && path === '/deployments') { // Wait, do we have GET /deployments?
       // Brief: "GET all". Ops role.
       if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
-      sendJSON(res, { deployments: state.deployments });
+      let deploymentsArr = [];
+      for (const id in state.deployments) {
+          deploymentsArr.push({ id, ...state.deployments[id] });
+      }
+      sendJSON(res, { deployments: deploymentsArr, has_more: false });
   } else {
     res.writeHead(404);
     res.end();
