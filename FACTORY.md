@@ -197,7 +197,7 @@ Declared reuse, with licences where they apply:
 - **BAND / BAND Desktop** — room, seats, handoffs, and room record.
 - **OpenCode** — coding-agent runtime for every seat.
 - **Google AI Studio (Gemini free tier)** — hosted model access for
-  the seats during the submitted run (`gemini-4-hydrogen` for Plan, Build, and Check and `gemini-3.1-flash-lite-preview` for Ship-Review after the quota-driven switches in the model switch record); free tier only, no card, billing, or paid plan. Earlier providers tried
+  the seats during the submitted run (final configuration: `gemini-3.1-flash-lite` for Plan and Build, `gemini-3.1-flash-lite-preview` for Check and Ship-Review, `gemini-3.5-flash-lite` as a spare bucket; quota-driven bridge models used mid-run are listed in the model switch record and in `usage.json`); free tier only, no card, billing, or paid plan. Earlier providers tried
   the same day: Coarena's free tier (`gpt-6-luna`, in maintenance
   mode) and CanTrust (`deepseek-v4.1-flash`, free signup grant too
   small for large-context seat turns) — see the model switch record
@@ -212,8 +212,11 @@ Declared reuse, with licences where they apply:
 ## Costs and time
 
 - Model spend: $0. Seats run on the Google AI Studio free tier
-  (`gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`); no card, billing, top-up, or paid plan is
-  used. Earlier same-day attempts consumed part of a CanTrust free
+  (`gemini-3.1-flash-lite` for Plan and Build, `gemini-3.1-flash-lite-preview` for Check and Ship-Review, with `gemini-3.5-flash-lite` and short-lived flash-class bridge buckets during quota outages — see the model switch record); no card, billing, top-up, or paid plan is
+  used. Seats run the OpenCode harness, which automated usage reporting does not read, so `usage.json` records the models used and their active windows with token counts unreported, and this section is the spend record: $0.
+
+Also in the same bullet, OLD: "Token usage is reported in the handover summary after the
+  run." → NEW: "Token counts are not reported by the OpenCode harness; model, time, and spend are reported here and in `usage.json`." Earlier same-day attempts consumed part of a CanTrust free
   signup grant before that provider was dropped (see the model switch
   record). Token usage is reported in the handover summary after the
   run.

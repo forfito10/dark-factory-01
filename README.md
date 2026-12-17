@@ -70,12 +70,16 @@ Declared reuse, per hackathon rules:
 
 - **BAND / BAND Desktop** — room, seats, handoffs and recording.
 - **OpenCode** — coding-agent runtime for every seat.
-- **CanTrust** — model access used by the seats during the submitted
-  run (`deepseek-v4.1-flash`), paid from the account's free signup
-  credit grant; no card, top-up, or paid plan. Coarena's free tier
-  (`gpt-6-luna`) was the originally configured provider and was in
-  maintenance mode at run start. Model credentials are supplied
-  outside this repository and are never committed.
+- **Google AI Studio (Gemini free tier)** — model access used by the
+  seats during the submitted run (`gemini-3.1-flash-lite` for Plan and
+  Build, `gemini-3.1-flash-lite-preview` for Check and Ship-Review,
+  `gemini-3.5-flash-lite` as a spare bucket; quota-driven bridge models
+  are recorded in `FACTORY.md` and `usage.json`); free tier only, no
+  card, billing, top-up, or paid plan. Earlier same-day attempts used
+  Coarena's free tier (`gpt-6-luna`, in maintenance mode) and CanTrust
+  (`deepseek-v4.1-flash`, free signup grant too small for large-context
+  seat turns) before any stage code was produced. Model credentials are
+  supplied outside this repository and are never committed.
 - **Mandates and factory protocol** — original work in this repository,
   MIT-licensed (see `LICENSE`).
 
