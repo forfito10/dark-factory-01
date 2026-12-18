@@ -8,7 +8,7 @@ let state = {
   deployments: {},
   plans: [],
   teams: {}, // { team_id: { token: '...' } }
-  tokens: { // { token: 'role' } - but now roles are mapped from teams/tokens
+  tokens: { // { token: 'role' }
     'feed': 'feed',
     'scanner': 'scanner',
     'ops': 'ops'
@@ -36,13 +36,10 @@ const server = http.createServer(async (req, res) => {
   let authenticatedRole = null;
   let authenticatedTeamId = null;
 
-    if (token) {
+  if (token) {
     if (state.tokens && state.tokens[token]) {
         authenticatedRole = state.tokens[token];
-    } else if (token === 'feed-1') authenticatedRole = 'feed'; // Fallback
-    else if (token === 'scan-1') authenticatedRole = 'scanner';
-    else if (token === 'ops-1') authenticatedRole = 'ops';
-    else {
+    } else {
         // Check teams
         for (const teamId in state.teams) {
             if (state.teams[teamId].token === token) {
@@ -105,14 +102,17 @@ const server = http.createServer(async (req, res) => {
     state.deployments = {};
     body.deployments.forEach(d => {
         state.deployments[d.deployment_id] = { 
+            deployment_id: d.deployment_id,
             team_id: d.team_id, 
             criticality: d.criticality, 
             windows: d.windows,
+            packages: d.packages || [],
+            last_scan_day: d.last_scan_day || 0,
             scans: [] 
         };
     });
     
-    // Tokens - we need to store them in a way we can check them
+    // Tokens
     state.tokens = {
         [body.feed_token]: 'feed',
         [body.scanner_token]: 'scanner',
@@ -163,10 +163,23 @@ const server = http.createServer(async (req, res) => {
         sendJSON(res, { error: { code: 'not_found', message: 'Not Found' } }, 404);
         return;
     }
-    state.deployments[params.deployment_id].scans.push({ scannedAt: new Date().toISOString() });
-    sendJSON(res, { status: 'scanned' }, 201);
+    const dep = state.deployments[params.deployment_id];
+    dep.scans.push({ scannedAt: new Date().toISOString() });
+    
+    // Sort packages by package name
+    const sortedPackages = [...dep.packages].sort((a, b) => a.localeCompare(b));
+    
+    sendJSON(res, { 
+        deployment: {
+            deployment_id: dep.deployment_id,
+            team_id: dep.team_id,
+            criticality: dep.criticality,
+            windows: dep.windows,
+            packages: sortedPackages,
+            last_scan_day: dep.last_scan_day
+        } 
+    }, 200);
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
-      // Team role or Ops role
       const params = match('/deployments/{deployment_id}');
       const deployment = state.deployments[params.deployment_id];
       if (!deployment) {
@@ -174,18 +187,20 @@ const server = http.createServer(async (req, res) => {
           return;
       }
       
-      if (authenticatedRole === 'ops') {
-          sendJSON(res, { id: params.deployment_id, ...deployment });
-          return;
-      }
-      
-      if (authenticatedRole === 'team') {
-          if (deployment.team_id !== authenticatedTeamId) {
-              sendJSON(res, { error: { code: 'not_found', message: 'Not Found' } }, 404); // Or 403? Spec says 404 for other teams.
-              return;
-          }
-          sendJSON(res, { id: params.deployment_id, ...deployment });
-          return;
+      if (authenticatedRole === 'ops' || (authenticatedRole === 'team' && deployment.team_id === authenticatedTeamId)) {
+           // Sort packages
+           const sortedPackages = [...deployment.packages].sort((a, b) => a.localeCompare(b));
+           sendJSON(res, { 
+               deployment: {
+                    deployment_id: deployment.deployment_id,
+                    team_id: deployment.team_id,
+                    criticality: deployment.criticality,
+                    windows: deployment.windows,
+                    packages: sortedPackages,
+                    last_scan_day: deployment.last_scan_day
+                }
+           });
+           return;
       }
       
       sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
@@ -206,8 +221,31 @@ const server = http.createServer(async (req, res) => {
       }
       const params = match('/deployments/{deployment_id}/changes');
       const body = await getBody(req) || {};
-      const id = 'chg_' + Math.random().toString(36).substr(2, 9);
-      sendJSON(res, { id, deployment_id: params.deployment_id, ...body }, 201);
+      
+      const dep = state.deployments[params.deployment_id];
+      if (!dep) {
+          sendJSON(res, { error: { code: 'not_found', message: 'Not Found' } }, 404);
+          return;
+      }
+
+      // Update criticality
+      if (body.criticality !== undefined) {
+          dep.criticality = body.criticality;
+      }
+      
+      // Sort packages
+      const sortedPackages = [...dep.packages].sort((a, b) => a.localeCompare(b));
+      
+      sendJSON(res, { 
+          deployment: {
+            deployment_id: dep.deployment_id,
+            team_id: dep.team_id,
+            criticality: dep.criticality,
+            windows: dep.windows,
+            packages: sortedPackages,
+            last_scan_day: dep.last_scan_day
+          }
+      }, 200);
   } else if (req.method === 'POST' && path === '/tokens') {
        if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
@@ -215,35 +253,9 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await getBody(req) || {};
       const tokenVal = 'tok_' + Math.random().toString(36).substr(2, 9);
-      const resObj = { token: tokenVal, ...body };
-      sendJSON(res, resObj, 201);
-  } else if (req.method === 'GET' && path === '/exposures') {
-      if (authenticatedRole !== 'ops' && authenticatedRole !== 'team') {
-          sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
-          return;
-      }
-      let exposures = state.exposures || [];
-      if (authenticatedRole === 'team') {
-          exposures = exposures.filter(e => e.team_id === authenticatedTeamId);
-      }
-      sendJSON(res, { exposures, has_more: false });
-  } else if (req.method === 'GET' && path === '/summary') {
-      if (authenticatedRole !== 'ops') {
-          sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
-          return;
-      }
-      sendJSON(res, { summary: state.summary || {} });
-  } else if (req.method === 'GET' && path === '/deployments') { // Wait, do we have GET /deployments?
-      // Brief: "GET all". Ops role.
-      if (authenticatedRole !== 'ops') {
-          sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
-          return;
-      }
-      let deploymentsArr = [];
-      for (const id in state.deployments) {
-          deploymentsArr.push({ id, ...state.deployments[id] });
-      }
-      sendJSON(res, { deployments: deploymentsArr, has_more: false });
+      // Specs say: { token: "..." } with the spec envelope.
+      // Assuming envelope means { token: ... }
+      sendJSON(res, { token: tokenVal }, 201);
   } else {
     res.writeHead(404);
     res.end();
