@@ -203,7 +203,23 @@ const server = http.createServer(async (req, res) => {
            return;
       }
       
-      sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
+      sendJSON(res, { error: { code: 'not_found', message: 'Not Found' } }, 404);
+  } else if (req.method === 'GET' && path === '/exposures') {
+      if (authenticatedRole !== 'ops' && authenticatedRole !== 'team') {
+          sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
+          return;
+      }
+      let exposures = state.exposures || [];
+      if (authenticatedRole === 'team') {
+          exposures = exposures.filter(e => e.team_id === authenticatedTeamId);
+      }
+      sendJSON(res, { exposures, has_more: false });
+  } else if (req.method === 'GET' && path === '/summary') {
+      if (authenticatedRole !== 'ops') {
+          sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
+          return;
+      }
+      sendJSON(res, { summary: state.summary || {} });
   } else if (req.method === 'POST' && path === '/plans') {
       if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
@@ -213,7 +229,8 @@ const server = http.createServer(async (req, res) => {
       const id = 'plan_' + Math.random().toString(36).substr(2, 9);
       const planItem = { id, ...body };
       state.plans.push(planItem);
-      sendJSON(res, planItem, 201);
+      // Spec expects 200 OK for plans creation
+      sendJSON(res, planItem, 200);
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
        if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
@@ -254,8 +271,8 @@ const server = http.createServer(async (req, res) => {
       const body = await getBody(req) || {};
       const tokenVal = 'tok_' + Math.random().toString(36).substr(2, 9);
       // Specs say: { token: "..." } with the spec envelope.
-      // Assuming envelope means { token: ... }
-      sendJSON(res, { token: tokenVal }, 201);
+      // 200 OK for tokens.
+      sendJSON(res, { token: tokenVal }, 200);
   } else {
     res.writeHead(404);
     res.end();
