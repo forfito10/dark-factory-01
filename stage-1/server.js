@@ -260,11 +260,9 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await getBody(req) || {};
       const id = 'plan_' + Math.random().toString(36).substr(2, 9);
-      const planItem = { id, day: body.day, slots: body.slots, upgrades: [] };
+      const planItem = { day: body.day, slots: body.slots, upgrades: [] };
       state.plans.push(planItem);
-      // Spec expects 201 for plans creation (spec §10: 201). Wait, plan said §10 201, but previous instructions said 200.
-      // Re-reading spec snippet from message: "POST /plans ops ... -> 201"
-      // My previous edit: sendJSON(res, planItem, 200); -> This needs to be 201.
+      // Spec: POST /plans ops ... -> 201 {"plan": {...}}
       sendJSON(res, { plan: planItem }, 201);
   } else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
        if (authenticatedRole !== 'ops') {
@@ -304,12 +302,10 @@ const server = http.createServer(async (req, res) => {
           return;
       }
       const body = await getBody(req) || {};
-      const tokenVal = 'tok_' + Math.random().toString(36).substr(2, 9);
+      const tokenVal = body.token;
       
       // Update tokens - §5 (tokens): POST /tokens ops {"team_id": "t1", "token": "...", "day": 12} -> 200 {"token": {"team_id": "t1", "day": 12}}.
-      // The old token is unknown.
       
-      const targetRole = body.role || (body.team_id ? 'team' : null);
       if (body.team_id) {
           state.tokens[tokenVal] = 'team';
           state.teams[body.team_id] = { token: tokenVal };
