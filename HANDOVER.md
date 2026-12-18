@@ -5,9 +5,10 @@ This repository is the result of the Exposure factory run (submitted room
 present and buildable; what they claim is decided only by the official isolated
 harness.
 
-## Status (official harness, HEAD 2bf54e8, CI run 50129002412)
+## Status (official harness, HEAD a9a0802, CI run 50260857076)
 - Claimed stage: none. Highest contiguous: 0.
-- Per-stage suites: stage-1 2/8.
+- Per-stage suites: stage-1 3/8, stage-2 0/12, stage-3 0/6, stage-4 error.
+- Submission layout valid (room.json present). Stage-1-only lock at the 18 Dec kill check; B2-fix raised stage-1 2/8 -> 3/8 and stopped under the two-push rule.
 
 ## What the factory caught
 The harness exposed a Stage 1 token-contract mismatch the seats' local tests
