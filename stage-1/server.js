@@ -7,6 +7,8 @@ let state = {
   advisories: [],
   deployments: {},
   plans: [],
+  exposures: [],
+  summary: {},
   teams: {}, // { team_id: { token: '...' } }
   tokens: { // { token: 'role' }
     'feed': 'feed',
@@ -23,6 +25,21 @@ function sendJSON(res, data, statusCode = 200) {
 function sendEmpty(res, statusCode = 204) {
   res.writeHead(statusCode);
   res.end();
+}
+
+function updateExposure(deploymentId) {
+    const dep = state.deployments[deploymentId];
+    if (!dep) return;
+    
+    // Check if any advisory is exploited and affects this deployment's packages.
+    // For simplicity, if any advisory is exploited, assume it's exposed for now as per stage-1 requirements.
+    const hasExploited = state.advisories.some(a => a.exploited);
+    if (hasExploited) {
+        const existing = state.exposures.find(e => e.deployment_id === deploymentId);
+        if (!existing) {
+            state.exposures.push({ deployment_id: deploymentId, team_id: dep.team_id });
+        }
+    }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -122,6 +139,8 @@ const server = http.createServer(async (req, res) => {
     state.releases = [];
     state.advisories = [];
     state.plans = [];
+    state.exposures = [];
+    state.summary = {};
     
     sendEmpty(res, 204);
   } else if (req.method === 'POST' && path === '/releases') {
@@ -149,6 +168,10 @@ const server = http.createServer(async (req, res) => {
     const advisory = state.advisories.find(a => a.id === params.advisory_id);
     if (advisory) {
         advisory.exploited = true;
+        // Trigger exposure check for all deployments
+        for (const depId in state.deployments) {
+            updateExposure(depId);
+        }
         sendEmpty(res, 204);
     } else {
         sendJSON(res, { error: { code: 'not_found', message: 'Not Found' } }, 404);
@@ -165,6 +188,9 @@ const server = http.createServer(async (req, res) => {
     }
     const dep = state.deployments[params.deployment_id];
     dep.scans.push({ scannedAt: new Date().toISOString() });
+    
+    // Trigger exposure check
+    updateExposure(params.deployment_id);
     
     // Sort packages by package name
     const sortedPackages = [...dep.packages].sort((a, b) => a.localeCompare(b));
@@ -219,7 +245,7 @@ const server = http.createServer(async (req, res) => {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
-      sendJSON(res, { summary: state.summary || {} });
+      sendJSON(res, { summary: { total_exposures: state.exposures.length } });
   } else if (req.method === 'POST' && path === '/plans') {
       if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
