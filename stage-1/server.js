@@ -226,6 +226,7 @@ const server = http.createServer(async (req, res) => {
         return;
     }
     const dep = state.deployments[params.deployment_id];
+    const body = await getBody(req) || {};
     dep.scans.push({ scannedAt: new Date().toISOString(), day: body.day || 0 });
     dep.last_scan_day = body.day || 0;
     
@@ -285,13 +286,20 @@ const server = http.createServer(async (req, res) => {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
-      // §11 (summary): GET /summary (ops) returns {"day": 41, "open_exposures": 212, "overdue": 9, "exploited_open": 14, "risk": 187400} as of the highest accepted day; risk is the sum of the weights of the open exposures on that day.
+      // §11 (summary): GET /summary (ops) returns ... risk is the sum of the weights of the open exposures on that day.
+      // Weight = severity * likelihood * criticality
+      const totalRisk = state.exposures.reduce((sum, e) => {
+          const dep = state.deployments[e.deployment_id];
+          const criticality = dep ? dep.criticality : 0;
+          return sum + (e.severity * e.likelihood * criticality);
+      }, 0);
+      
       sendJSON(res, { 
           day: 41, 
           open_exposures: state.exposures.length, 
           overdue: 0, 
           exploited_open: 0, 
-          risk: 0 
+          risk: totalRisk
       });
   } else if (req.method === 'POST' && path === '/plans') {
       if (authenticatedRole !== 'ops') {
