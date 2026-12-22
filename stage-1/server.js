@@ -7,7 +7,7 @@ let state = {
   advisories: [],
   deployments: {},
   plans: [],
-  exposures: [],
+  exposures: [], // { deployment_id: '...', advisory_id: '...', team_id: '...', opened_day: number, fix_by: number }
   summary: {},
   teams: {}, // { team_id: { token: '...' } }
   tokens: { // { token: 'role' }
