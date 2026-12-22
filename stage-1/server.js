@@ -28,6 +28,7 @@ function sendEmpty(res, statusCode = 204) {
 }
 
 function versionInRange(version, range) {
+    if (!range || typeof range !== 'string') return false;
     // Basic semver range check for simplicity
     // range: "1.0.0-1.2.0"
     const [min, max] = range.split('-');
@@ -43,48 +44,41 @@ function versionInRange(version, range) {
 }
 
 function deriveExposures() {
-    const nextExposures = [];
-    for (const depId in state.deployments) {
-        const dep = state.deployments[depId];
-        for (const adv of state.advisories) {
-            // Check if deployment has packages affected by this advisory
-            const affectedPackages = dep.packages.filter(p => {
-                const [name, version] = p.split(':');
-                return adv.packages.includes(name) && versionInRange(version, adv.range);
-            });
-            
-            if (affectedPackages.length > 0) {
-                // If this is an existing exposure, we might want to keep the original opened_day
-                // The requirements say "Verify close-then-reopen gets a new opened_day"
-                // My current logic: only check if deployment_id AND advisory_id matches.
-                // If it was previously exposed, it will match.
+    try {
+        const nextExposures = [];
+        for (const depId in state.deployments) {
+            const dep = state.deployments[depId];
+            for (const adv of state.advisories) {
+                // Check if deployment has packages affected by this advisory
+                const affectedPackages = dep.packages.filter(p => {
+                    const [name, version] = p.split(':');
+                    return adv.packages.includes(name) && (typeof adv.range === 'string' && versionInRange(version, adv.range));
+                });
                 
-                // Wait, how do I know if it was "closed"?
-                // Maybe I should only keep it if it is still exposed, and re-create if it wasn't.
-                // If it is NOT in the *new* exposures set yet, and it *was* in the *old* exposures set, it's the same exposure.
-                // If I find it in `state.exposures`, I should check if it's the *same* exposure.
-                
-                const existing = state.exposures.find(e => e.deployment_id === depId && e.advisory_id === adv.id);
-                
-                // If it exists, keep it. If it doesn't, create it.
-                // This seems to handle persistence.
-                if (existing) {
-                    nextExposures.push(existing);
-                } else {
-                    nextExposures.push({
-                        deployment_id: depId,
-                        advisory_id: adv.id,
-                        team_id: dep.team_id,
-                        opened_day: dep.last_scan_day,
-                        fix_by: dep.last_scan_day + 30,
-                        severity: adv.severity,
-                        likelihood: adv.likelihood
-                    });
+                if (affectedPackages.length > 0) {
+                    const existing = state.exposures.find(e => e.deployment_id === depId && e.advisory_id === adv.id);
+                    
+                    if (existing) {
+                        nextExposures.push(existing);
+                    } else {
+                        nextExposures.push({
+                            deployment_id: depId,
+                            advisory_id: adv.id,
+                            team_id: dep.team_id,
+                            opened_day: dep.last_scan_day,
+                            fix_by: dep.last_scan_day + 30,
+                            severity: adv.severity,
+                            likelihood: adv.likelihood
+                        });
+                    }
                 }
             }
         }
+        state.exposures = nextExposures;
+    } catch (e) {
+        console.error("Crash in deriveExposures:", e);
+        throw e;
     }
-    state.exposures = nextExposures;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -221,9 +215,7 @@ const server = http.createServer(async (req, res) => {
     if (advisory) {
         advisory.exploited = true;
         // Trigger exposure check for all deployments
-        for (const depId in state.deployments) {
-            updateExposure(depId);
-        }
+        deriveExposures();
         sendEmpty(res, 204);
     } else {
         sendJSON(res, { error: { code: 'not_found', message: 'Not Found' } }, 404);
@@ -252,6 +244,17 @@ const server = http.createServer(async (req, res) => {
     
       // Trigger exposure derivation
     deriveExposures();
+    
+    sendJSON(res, { 
+        deployment: {
+            deployment_id: dep.deployment_id,
+            team_id: dep.team_id,
+            criticality: dep.criticality,
+            windows: dep.windows,
+            packages: dep.packages,
+            last_scan_day: dep.last_scan_day
+        } 
+    }, 200);
     
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
       const params = match('/deployments/{deployment_id}');
