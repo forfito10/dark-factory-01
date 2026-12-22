@@ -27,6 +27,7 @@ function sendEmpty(res, statusCode = 204) {
   res.end();
 }
 
+    if (!range || typeof range !== "string") return false;
 function versionInRange(version, range) {
     if (!range || typeof range !== 'string') return false;
     // Basic semver range check for simplicity
@@ -52,7 +53,7 @@ function deriveExposures() {
                 // Check if deployment has packages affected by this advisory
                 const affectedPackages = dep.packages.filter(p => {
                     const [name, version] = p.split(':');
-                    return adv.packages.includes(name) && (typeof adv.range === 'string' && versionInRange(version, adv.range));
+                    return adv.packages.includes(name) && versionInRange(version, adv.range);
                 });
                 
                 if (affectedPackages.length > 0) {
