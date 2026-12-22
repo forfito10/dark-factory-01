@@ -230,6 +230,7 @@ const server = http.createServer(async (req, res) => {
         id, 
         packages: body.packages || [], 
         range: body.range || [],
+        ranges: body.ranges || (body.range ? [body.range] : []),
         severity: body.severity || 0,
         likelihood: body.likelihood || 0
     });
