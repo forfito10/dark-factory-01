@@ -211,10 +211,11 @@ const server = http.createServer(async (req, res) => {
         return;
     }
     const dep = state.deployments[params.deployment_id];
-    dep.scans.push({ scannedAt: new Date().toISOString() });
+    dep.scans.push({ scannedAt: new Date().toISOString(), day: body.day || 0 });
+    dep.last_scan_day = body.day || 0;
     
-    // Trigger exposure check
-    updateExposure(params.deployment_id);
+    // Trigger exposure derivation
+    deriveExposures();
     
     // Sort packages by package name
     const sortedPackages = [...dep.packages].sort((a, b) => a.localeCompare(b));
