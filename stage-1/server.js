@@ -27,38 +27,51 @@ function sendEmpty(res, statusCode = 204) {
   res.end();
 }
 
+function versionInRange(version, range) {
+    // Basic semver range check for simplicity
+    // range: "1.0.0-1.2.0"
+    const [min, max] = range.split('-');
+    const v = version.split('.').map(Number);
+    const m1 = min.split('.').map(Number);
+    const m2 = max.split('.').map(Number);
+    
+    const vNum = v[0] * 10000 + v[1] * 100 + v[2];
+    const m1Num = m1[0] * 10000 + m1[1] * 100 + m1[2];
+    const m2Num = m2[0] * 10000 + m2[1] * 100 + m2[2];
+    
+    return vNum >= m1Num && vNum <= m2Num;
+}
+
 function deriveExposures() {
-    const exposures = [];
+    const nextExposures = [];
     for (const depId in state.deployments) {
         const dep = state.deployments[depId];
-        // Rules:
-        // 1. Exposure exists if a deployment scan contains a package version covered by an advisory
-        // 2. Persist `opened_day` if NEW exposure (not already in existing open exposures for this deployment-advisory pair)
-        // 3. `fix_by` = `opened_day` + 30 (for severity/criticality logic?) -> Specification says "fix_by 30 days"
-
         for (const adv of state.advisories) {
-            // Find intersection between dep.packages and adv.range (assuming advisory has range)
-            // For now, simple check: if advisory affects packages in deployment
-            // This is just a stub logic for now.
-            const isExposed = true; // placeholder
-
-            if (isExposed) {
+            // Check if deployment has packages affected by this advisory
+            const affectedPackages = dep.packages.filter(p => {
+                const [name, version] = p.split(':');
+                return adv.packages.includes(name) && versionInRange(version, adv.range);
+            });
+            
+            if (affectedPackages.length > 0) {
                 const existing = state.exposures.find(e => e.deployment_id === depId && e.advisory_id === adv.id);
                 if (existing) {
-                    exposures.push(existing);
+                    nextExposures.push(existing);
                 } else {
-                    exposures.push({
+                    nextExposures.push({
                         deployment_id: depId,
                         advisory_id: adv.id,
                         team_id: dep.team_id,
-                        opened_day: dep.last_scan_day, // placeholder: need actual scan day
-                        fix_by: dep.last_scan_day + 30
+                        opened_day: dep.last_scan_day,
+                        fix_by: dep.last_scan_day + 30,
+                        severity: adv.severity,
+                        likelihood: adv.likelihood
                     });
                 }
             }
         }
     }
-    state.exposures = exposures;
+    state.exposures = nextExposures;
 }
 
 const server = http.createServer(async (req, res) => {
