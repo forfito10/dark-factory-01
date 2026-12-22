@@ -68,10 +68,12 @@ function deriveExposures() {
         for (const depId in state.deployments) {
             const dep = state.deployments[depId];
             for (const adv of state.advisories) {
+                const ranges = adv.ranges || (adv.range ? [adv.range] : []);
                 // Check if deployment has packages affected by this advisory
                 const affectedPackages = dep.packages.filter(p => {
                     const [name, version] = p.split(':');
-                    return adv.packages.includes(name) && versionInRange(version, adv.range);
+                    if (!adv.packages.includes(name)) return false;
+                    return ranges.some(r => versionInRange(version, r));
                 });
                 
                 if (affectedPackages.length > 0) {
@@ -101,63 +103,64 @@ function deriveExposures() {
 }
 
 const server = http.createServer(async (req, res) => {
-  const parsedUrl = url.parse(req.url, true);
-  const path = parsedUrl.pathname;
+  try {
+    const parsedUrl = url.parse(req.url, true);
+    const path = parsedUrl.pathname;
 
-  // Auth check
-  const auth = req.headers['authorization'];
-  const token = auth && auth.startsWith('Bearer ') ? auth.split(' ')[1] : null;
+    // Auth check
+    const auth = req.headers['authorization'];
+    const token = auth && auth.startsWith('Bearer ') ? auth.split(' ')[1] : null;
 
-  let authenticatedRole = null;
-  let authenticatedTeamId = null;
+    let authenticatedRole = null;
+    let authenticatedTeamId = null;
 
-  if (token) {
-    if (state.tokens && state.tokens[token]) {
-        authenticatedRole = state.tokens[token];
-    } else {
-        // Check teams
-        for (const teamId in state.teams) {
-            if (state.teams[teamId].token === token) {
-                authenticatedRole = 'team';
-                authenticatedTeamId = teamId;
-                break;
-            }
-        }
-    }
-  }
-
-  // Exemptions
-  if (path === '/health' || path.startsWith('/_test/')) {
-    // OK
-  } else if (!authenticatedRole) {
-      sendJSON(res, { error: { code: 'unauthenticated', message: 'Missing or unknown token' } }, 401);
-      return;
-  }
-
-  const getBody = (req) => {
-      return new Promise((resolve, reject) => {
-          let body = '';
-          req.on('data', chunk => body += chunk);
-          req.on('end', () => {
-              try { resolve(JSON.parse(body)); } catch (e) { resolve(null); }
-          });
-      });
-  };
-
-  const match = (pattern) => {
-    const parts = pattern.split('/');
-    const pathParts = path.split('/');
-    if (parts.length !== pathParts.length) return null;
-    const params = {};
-    for (let i = 0; i < parts.length; i++) {
-      if (parts[i].startsWith('{') && parts[i].endsWith('}')) {
-        params[parts[i].slice(1, -1)] = pathParts[i];
-      } else if (parts[i] !== pathParts[i]) {
-        return null;
+    if (token) {
+      if (state.tokens && state.tokens[token]) {
+          authenticatedRole = state.tokens[token];
+      } else {
+          // Check teams
+          for (const teamId in state.teams) {
+              if (state.teams[teamId].token === token) {
+                  authenticatedRole = 'team';
+                  authenticatedTeamId = teamId;
+                  break;
+              }
+          }
       }
     }
-    return params;
-  };
+
+    // Exemptions
+    if (path === '/health' || path.startsWith('/_test/')) {
+      // OK
+    } else if (!authenticatedRole) {
+        sendJSON(res, { error: { code: 'unauthenticated', message: 'Missing or unknown token' } }, 401);
+        return;
+    }
+
+    const getBody = (req) => {
+        return new Promise((resolve, reject) => {
+            let body = '';
+            req.on('data', chunk => body += chunk);
+            req.on('end', () => {
+                try { resolve(JSON.parse(body)); } catch (e) { resolve(null); }
+            });
+        });
+    };
+
+    const match = (pattern) => {
+      const parts = pattern.split('/');
+      const pathParts = path.split('/');
+      if (parts.length !== pathParts.length) return null;
+      const params = {};
+      for (let i = 0; i < parts.length; i++) {
+        if (parts[i].startsWith('{') && parts[i].endsWith('}')) {
+          params[parts[i].slice(1, -1)] = pathParts[i];
+        } else if (parts[i] !== pathParts[i]) {
+          return null;
+        }
+      }
+      return params;
+    };
 
   if (req.method === 'GET' && path === '/health') {
     sendJSON(res, { status: 'ok' });
@@ -423,9 +426,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       sendJSON(res, { token: { team_id: body.team_id, day: body.day } }, 200);
-  } else {
-    res.writeHead(404);
-    res.end();
+   } else {
+     res.writeHead(404);
+     res.end();
+   }
+  } catch (err) {
+    console.error("Unhandled error in request handler:", err);
+    sendJSON(res, { error: { code: 'internal_error', message: 'Internal Server Error' } }, 500);
   }
 });
 
