@@ -193,7 +193,9 @@ const server = http.createServer(async (req, res) => {
     state.advisories.push({ 
         id, 
         packages: body.packages || [], 
-        range: body.range || [] 
+        range: body.range || [],
+        severity: body.severity || 0,
+        likelihood: body.likelihood || 0
     });
     sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && match('/advisories/{advisory_id}/exploited')) {
