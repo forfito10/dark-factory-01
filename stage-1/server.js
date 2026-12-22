@@ -309,10 +309,30 @@ const server = http.createServer(async (req, res) => {
       const body = await getBody(req) || {};
       const id = 'plan_' + Math.random().toString(36).substr(2, 9);
       const planItem = { day: body.day, slots: body.slots, upgrades: [] };
+      
+      // Implement upgrades
+      // Sort exposures by risk (severity * likelihood * criticality) descending
+      const sortedExposures = [...state.exposures].sort((a, b) => {
+          const depA = state.deployments[a.deployment_id];
+          const depB = state.deployments[b.deployment_id];
+          const riskA = a.severity * a.likelihood * depA.criticality;
+          const riskB = b.severity * b.likelihood * depB.criticality;
+          return riskB - riskA;
+      });
+      
+      let slots = body.slots;
+      for (const exp of sortedExposures) {
+          if (slots <= 0) break;
+          // Apply upgrade
+          const dep = state.deployments[exp.deployment_id];
+          if (dep) {
+              planItem.upgrades.push({ deployment_id: dep.deployment_id, advisory_id: exp.advisory_id });
+              slots--;
+          }
+      }
+      
       state.plans.push(planItem);
-      // Spec: POST /plans ops ... -> 201 {"plan": {...}}
-      sendJSON(res, { plan: planItem }, 201);
-  } else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
+      sendJSON(res, { plan: planItem }, 201); else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
        if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
