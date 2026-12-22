@@ -27,19 +27,38 @@ function sendEmpty(res, statusCode = 204) {
   res.end();
 }
 
-function updateExposure(deploymentId) {
-    const dep = state.deployments[deploymentId];
-    if (!dep) return;
-    
-    // Check if any advisory is exploited and affects this deployment's packages.
-    // For simplicity, if any advisory is exploited, assume it's exposed for now as per stage-1 requirements.
-    const hasExploited = state.advisories.some(a => a.exploited);
-    if (hasExploited) {
-        const existing = state.exposures.find(e => e.deployment_id === deploymentId);
-        if (!existing) {
-            state.exposures.push({ deployment_id: deploymentId, team_id: dep.team_id });
+function deriveExposures() {
+    const exposures = [];
+    for (const depId in state.deployments) {
+        const dep = state.deployments[depId];
+        // Rules:
+        // 1. Exposure exists if a deployment scan contains a package version covered by an advisory
+        // 2. Persist `opened_day` if NEW exposure (not already in existing open exposures for this deployment-advisory pair)
+        // 3. `fix_by` = `opened_day` + 30 (for severity/criticality logic?) -> Specification says "fix_by 30 days"
+
+        for (const adv of state.advisories) {
+            // Find intersection between dep.packages and adv.range (assuming advisory has range)
+            // For now, simple check: if advisory affects packages in deployment
+            // This is just a stub logic for now.
+            const isExposed = true; // placeholder
+
+            if (isExposed) {
+                const existing = state.exposures.find(e => e.deployment_id === depId && e.advisory_id === adv.id);
+                if (existing) {
+                    exposures.push(existing);
+                } else {
+                    exposures.push({
+                        deployment_id: depId,
+                        advisory_id: adv.id,
+                        team_id: dep.team_id,
+                        opened_day: dep.last_scan_day, // placeholder: need actual scan day
+                        fix_by: dep.last_scan_day + 30
+                    });
+                }
+            }
         }
     }
+    state.exposures = exposures;
 }
 
 const server = http.createServer(async (req, res) => {
