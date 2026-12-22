@@ -268,7 +268,7 @@ const server = http.createServer(async (req, res) => {
     // Actually the scan request might update deployment packages.
     // Spec: "scan d1 (day 1, 1.2.0)"
     if (body.packages) {
-        dep.packages = body.packages;
+        dep.packages = body.packages.map(p => typeof p === 'string' ? p : `${p.package}:${p.version}`);
     }
     
       // Trigger exposure derivation
