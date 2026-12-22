@@ -317,6 +317,7 @@ const server = http.createServer(async (req, res) => {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
+      deriveExposures();
       let exposures = state.exposures || [];
       if (authenticatedRole === 'team') {
           exposures = exposures.filter(e => e.team_id === authenticatedTeamId);
@@ -334,6 +335,7 @@ const server = http.createServer(async (req, res) => {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
+      deriveExposures();
       // §11 (summary): GET /summary (ops) returns ... risk is the sum of the weights of the open exposures on that day.
       // Weight = severity * likelihood * criticality
       const totalRisk = state.exposures.reduce((sum, e) => {
@@ -354,6 +356,7 @@ const server = http.createServer(async (req, res) => {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
       }
+      deriveExposures();
       const body = await getBody(req) || {};
       const id = 'plan_' + Math.random().toString(36).substr(2, 9);
       const planItem = { day: body.day, slots: body.slots, upgrades: [] };
