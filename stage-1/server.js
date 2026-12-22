@@ -234,6 +234,7 @@ const server = http.createServer(async (req, res) => {
         severity: body.severity || 0,
         likelihood: body.likelihood || 0
     });
+    deriveExposures();
     sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && match('/advisories/{advisory_id}/exploited')) {
     if (authenticatedRole !== 'feed') {
