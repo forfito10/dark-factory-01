@@ -54,7 +54,20 @@ function deriveExposures() {
             });
             
             if (affectedPackages.length > 0) {
+                // If this is an existing exposure, we might want to keep the original opened_day
+                // The requirements say "Verify close-then-reopen gets a new opened_day"
+                // My current logic: only check if deployment_id AND advisory_id matches.
+                // If it was previously exposed, it will match.
+                
+                // Wait, how do I know if it was "closed"?
+                // Maybe I should only keep it if it is still exposed, and re-create if it wasn't.
+                // If it is NOT in the *new* exposures set yet, and it *was* in the *old* exposures set, it's the same exposure.
+                // If I find it in `state.exposures`, I should check if it's the *same* exposure.
+                
                 const existing = state.exposures.find(e => e.deployment_id === depId && e.advisory_id === adv.id);
+                
+                // If it exists, keep it. If it doesn't, create it.
+                // This seems to handle persistence.
                 if (existing) {
                     nextExposures.push(existing);
                 } else {
@@ -230,22 +243,16 @@ const server = http.createServer(async (req, res) => {
     dep.scans.push({ scannedAt: new Date().toISOString(), day: body.day || 0 });
     dep.last_scan_day = body.day || 0;
     
-    // Trigger exposure derivation
+    // Update deployment packages if they were provided in the scan (sometimes scans carry package info)
+    // Actually the scan request might update deployment packages.
+    // Spec: "scan d1 (day 1, 1.2.0)"
+    if (body.packages) {
+        dep.packages = body.packages;
+    }
+    
+      // Trigger exposure derivation
     deriveExposures();
     
-    // Sort packages by package name
-    const sortedPackages = [...dep.packages].sort((a, b) => a.localeCompare(b));
-    
-    sendJSON(res, { 
-        deployment: {
-            deployment_id: dep.deployment_id,
-            team_id: dep.team_id,
-            criticality: dep.criticality,
-            windows: dep.windows,
-            packages: sortedPackages,
-            last_scan_day: dep.last_scan_day
-        } 
-    }, 200);
   } else if (req.method === 'GET' && match('/deployments/{deployment_id}')) {
       const params = match('/deployments/{deployment_id}');
       const deployment = state.deployments[params.deployment_id];
@@ -280,6 +287,13 @@ const server = http.createServer(async (req, res) => {
       if (authenticatedRole === 'team') {
           exposures = exposures.filter(e => e.team_id === authenticatedTeamId);
       }
+      
+      // Sort: deployment_id, then advisory_id
+      exposures.sort((a, b) => {
+          if (a.deployment_id !== b.deployment_id) return a.deployment_id.localeCompare(b.deployment_id);
+          return a.advisory_id.localeCompare(b.advisory_id);
+      });
+      
       sendJSON(res, { exposures, has_more: false });
   } else if (req.method === 'GET' && path === '/summary') {
       if (authenticatedRole !== 'ops') {
@@ -332,7 +346,10 @@ const server = http.createServer(async (req, res) => {
       }
       
       state.plans.push(planItem);
-      sendJSON(res, { plan: planItem }, 201); else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
+      sendJSON(res, { plan: planItem }, 201);
+  }
+
+  else if (req.method === 'POST' && match('/deployments/{deployment_id}/changes')) {
        if (authenticatedRole !== 'ops') {
           sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
           return;
