@@ -175,8 +175,13 @@ const server = http.createServer(async (req, res) => {
         sendJSON(res, { error: { code: 'forbidden', message: 'Forbidden' } }, 403);
         return;
     }
+    const body = await getBody(req) || {};
     const id = 'adv_' + Math.random().toString(36).substr(2, 9);
-    state.advisories.push({ id });
+    state.advisories.push({ 
+        id, 
+        packages: body.packages || [], 
+        range: body.range || [] 
+    });
     sendJSON(res, { id }, 201);
   } else if (req.method === 'POST' && match('/advisories/{advisory_id}/exploited')) {
     if (authenticatedRole !== 'feed') {
