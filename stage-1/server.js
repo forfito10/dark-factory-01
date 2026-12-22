@@ -27,21 +27,39 @@ function sendEmpty(res, statusCode = 204) {
   res.end();
 }
 
-    if (!range || typeof range !== "string") return false;
 function versionInRange(version, range) {
-    if (!range || typeof range !== 'string') return false;
-    // Basic semver range check for simplicity
-    // range: "1.0.0-1.2.0"
-    const [min, max] = range.split('-');
-    const v = version.split('.').map(Number);
-    const m1 = min.split('.').map(Number);
-    const m2 = max.split('.').map(Number);
-    
-    const vNum = v[0] * 10000 + v[1] * 100 + v[2];
-    const m1Num = m1[0] * 10000 + m1[1] * 100 + m1[2];
-    const m2Num = m2[0] * 10000 + m2[1] * 100 + m2[2];
-    
-    return vNum >= m1Num && vNum <= m2Num;
+    if (!range) return false;
+    if (typeof range === 'string') {
+        const [min, max] = range.split('-');
+        if (!min || !max) return false;
+        const v = version.split('.').map(Number);
+        const m1 = min.split('.').map(Number);
+        const m2 = max.split('.').map(Number);
+        
+        const vNum = v[0] * 10000 + v[1] * 100 + v[2];
+        const m1Num = m1[0] * 10000 + m1[1] * 100 + m1[2];
+        const m2Num = m2[0] * 10000 + m2[1] * 100 + m2[2];
+        
+        return vNum >= m1Num && vNum <= m2Num;
+    } else if (typeof range === 'object' && range !== null) {
+        // range object: { introduced: string|null, fixed: string|null }
+        const { introduced, fixed } = range;
+        const v = version.split('.').map(Number);
+        const vNum = v[0] * 10000 + v[1] * 100 + v[2];
+
+        if (introduced !== null && introduced !== undefined) {
+            const m1 = introduced.split('.').map(Number);
+            const m1Num = m1[0] * 10000 + m1[1] * 100 + m1[2];
+            if (vNum < m1Num) return false;
+        }
+        if (fixed !== null && fixed !== undefined) {
+            const m2 = fixed.split('.').map(Number);
+            const m2Num = m2[0] * 10000 + m2[1] * 100 + m2[2];
+            if (vNum >= m2Num) return false;
+        }
+        return true;
+    }
+    return false;
 }
 
 function deriveExposures() {
